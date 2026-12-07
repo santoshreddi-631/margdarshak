@@ -137,18 +137,9 @@ export default function StudentProfileEditScreen() {
   const router = useRouter();
   const { user, profile, language, setLanguage, updateProfile } = useAuth();
 
-  const [technicalSkills, setTechnicalSkills] = useState<string[]>([
-    'electrical_wiring',
-    'solar_panel_fitting',
-  ]);
-  const [softSkills, setSoftSkills] = useState<string[]>([
-    'customer_communication',
-    'team_coordination',
-  ]);
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    'solar_energy',
-    'organic_farming',
-  ]);
+  const [technicalSkills, setTechnicalSkills] = useState<string[]>([]);
+  const [softSkills, setSoftSkills] = useState<string[]>([]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>(language);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -160,14 +151,14 @@ export default function StudentProfileEditScreen() {
   } = useForm<ProfileFormData>({
     resolver: zodResolver(studentProfileSchema),
     defaultValues: {
-      name: profile?.name || user?.fullName || 'Rahul Sharma',
+      name: profile?.name || user?.fullName || '',
       currentEducationLevel: profile?.educationLevel || '10th_pass',
-      educationalStream: 'vocational',
-      courseOrSpecialization: 'Solar PV Systems & Electrical',
-      graduationYear: '2025',
+      educationalStream: 'general',
+      courseOrSpecialization: '',
+      graduationYear: '',
       preferredLearningMethod: 'practical_hands_on',
-      state: profile?.state || 'Madhya Pradesh',
-      district: profile?.district || 'Sehore',
+      state: profile?.state || '',
+      district: profile?.district || '',
       willingnessToRelocate: 'within_district',
     },
   });

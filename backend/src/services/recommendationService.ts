@@ -1,13 +1,25 @@
 import axios from 'axios';
 import { env } from '../config/env';
-import { getAdminClient, getUserClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  getUserClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
 import { profileService } from './profileService';
 import { assessmentService } from './assessmentService';
 import { CareerRecommendation, LanguageCode } from '../types';
 import { CAREERS_DATA } from '../data/careersData';
+import { MASTER_CATEGORIES, MASTER_SKILLS, LEGACY_CAREER_SKILL_NAME_MAP } from '../data/masterCatalog';
 import { logger } from '../utils/logger';
 
+const devRecommendationsMemory = new Map<string, CareerRecommendation[]>();
+
 export class RecommendationService {
+  clearUserMemory(userId: string) {
+    devRecommendationsMemory.delete(userId);
+  }
   /**
    * Request recommendations for a user.
    * Calls FastAPI recommendation service at /api/v1/recommendations; falls back to internal engine if offline.
@@ -72,7 +84,12 @@ export class RecommendationService {
       }
     }
 
-    const rawEdu = submissionPayload?.education?.qualification || studentProfile?.current_education_level || '10th_standard';
+    const rawEdu =
+      submissionPayload?.education?.qualification ||
+      submissionPayload?.education_level ||
+      submissionPayload?.profile?.current_education_level ||
+      studentProfile?.current_education_level ||
+      '10th_standard';
     const normEdu = this.normalizeEduLevel(rawEdu);
 
     const mergedInterests = submittedInterests.length > 0
@@ -93,12 +110,47 @@ export class RecommendationService {
         }));
 
     const submittedPref = submissionPayload?.preferences || studentProfile?.preferences;
-    let workEnv = 'field_practical';
-    if (submittedPref?.workEnvironment === 'field_outdoor' || submittedPref?.preferred_work_environment === 'field_practical') {
-      workEnv = 'field_practical';
-    } else if (submittedPref?.workEnvironment === 'desk_remote' || submittedPref?.preferred_work_environment === 'office_desk') {
+    const rawEnv = String(
+      submittedPref?.workEnvironment ||
+        submittedPref?.preferred_work_environment ||
+        'field_practical'
+    ).toLowerCase();
+    let workEnv: 'field_practical' | 'office_desk' | 'hybrid' = 'field_practical';
+    if (['office_desk', 'desk_remote', 'remote_desk', 'desk', 'office', 'remote_home'].includes(rawEnv)) {
       workEnv = 'office_desk';
+    } else if (['hybrid', 'balanced', 'no_preference', 'mixed'].includes(rawEnv)) {
+      workEnv = 'hybrid';
     }
+
+    const rawLearn = String(
+      submittedPref?.learningStyle ||
+        submittedPref?.preferred_learning_method ||
+        studentProfile?.preferred_learning_method ||
+        'practical_hands_on'
+    ).toLowerCase();
+    let learningMethod = 'practical_hands_on';
+    if (['classroom', 'theoretical_conceptual', 'theoretical', 'academic'].includes(rawLearn)) {
+      learningMethod = 'classroom';
+    } else if (['online', 'self_paced', 'digital'].includes(rawLearn)) {
+      learningMethod = 'online';
+    } else if (['apprenticeship', 'apprenticeship_on_job', 'on_the_job'].includes(rawLearn)) {
+      learningMethod = 'apprenticeship';
+    } else if (rawLearn === 'balanced') {
+      learningMethod = 'balanced';
+    }
+
+    const relocRaw = String(
+      submittedPref?.relocation ||
+        submittedPref?.willingness_to_relocate ||
+        studentProfile?.willingness_to_relocate ||
+        'within_state'
+    ).toLowerCase();
+    const relocation =
+      relocRaw === 'within_district' || relocRaw === 'local_district'
+        ? 'within_district'
+        : relocRaw === 'anywhere_in_india' || relocRaw === 'anywhere'
+        ? 'anywhere_in_india'
+        : 'within_state';
 
     const fastApiPayload = {
       user_id: userId,
@@ -106,7 +158,10 @@ export class RecommendationService {
         id: studentProfile?.id || userId,
         full_name: studentProfile?.full_name || 'Student',
         current_education_level: normEdu,
-        educational_stream: studentProfile?.educational_stream || null,
+        educational_stream:
+          submissionPayload?.education?.stream ||
+          studentProfile?.educational_stream ||
+          null,
         graduation_year: studentProfile?.graduation_year || null,
         preferred_language: lang || studentProfile?.preferred_language || 'en',
         state: studentProfile?.state || null,
@@ -116,9 +171,19 @@ export class RecommendationService {
       interests: mergedInterests,
       preferences: {
         preferred_work_environment: workEnv,
-        willingness_to_relocate: submittedPref?.willingness_to_relocate || 'within_state',
-        preferred_learning_method: submittedPref?.learningStyle || submittedPref?.preferred_learning_method || 'practical_hands_on',
+        willingness_to_relocate: relocation,
+        preferred_learning_method: learningMethod,
+        career_timing: submittedPref?.careerTiming || submittedPref?.career_timing || null,
+        team_dynamic: submittedPref?.teamDynamic || submittedPref?.team_dynamic || null,
       },
+      relevant_subjects:
+        submissionPayload?.education?.relevantSubjects ||
+        submissionPayload?.relevant_subjects ||
+        [],
+      certifications:
+        submissionPayload?.education?.additionalCertifications ||
+        submissionPayload?.certifications ||
+        [],
       assessment_responses: responses.map((r: any) => ({
         question_id: r.question_id,
         selected_option_ids: r.selected_option_ids || [],
@@ -132,8 +197,8 @@ export class RecommendationService {
 
     // 2. Attempt proxy call to Python FastAPI Recommendation Service
     const recoServiceEndpoints = [
-      `${env.RECOMMENDATION_SERVICE_URL}/api/v1/recommendations`,
-      `${env.RECOMMENDATION_SERVICE_URL}/api/v1/recommend`,
+      `${env.RECOMMENDATION_SERVICE_URL}/api/v1/recommendations?limit=12`,
+      `${env.RECOMMENDATION_SERVICE_URL}/api/v1/recommend?limit=12`,
     ];
 
     let fastApiSuccess = false;
@@ -142,7 +207,7 @@ export class RecommendationService {
       if (fastApiSuccess) break;
       try {
         logger.info(`Calling Python recommendation service proxy: ${endpoint}`);
-        const response = await axios.post(endpoint, fastApiPayload, { timeout: 3500 });
+        const response = await axios.post(endpoint, fastApiPayload, { timeout: 3000 });
 
         if (response.data && Array.isArray(response.data.recommendations) && response.data.recommendations.length > 0) {
           recoItems = response.data.recommendations.map((item: any) => ({
@@ -163,8 +228,10 @@ export class RecommendationService {
       recoItems = await this.generateFallbackRecommendations(fastApiPayload, lang);
     }
 
-    if (!isSupabaseConfigured()) {
-      return await this.mapRecommendationsFromCatalog(userId, recoItems, lang);
+    if (!isSupabaseReachable()) {
+      const mapped = await this.mapRecommendationsFromCatalog(userId, recoItems, lang);
+      devRecommendationsMemory.set(userId, mapped);
+      return mapped;
     }
 
     // 3. Persist recommendations into public.career_recommendations table
@@ -236,14 +303,19 @@ export class RecommendationService {
           `);
 
         if (!error && data && data.length > 0) {
-          return (data || []).map((row: any) => this.formatRecommendationRow(row, lang));
+          const formatted = (data || []).map((row: any) => this.formatRecommendationRow(row, lang));
+          devRecommendationsMemory.set(userId, formatted);
+          return formatted;
         }
       } catch (err: any) {
+        if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
         logger.warn('Failed saving career recommendations to Supabase:', err.message);
       }
     }
 
-    return await this.mapRecommendationsFromCatalog(userId, recoItems, lang);
+    const mapped = await this.mapRecommendationsFromCatalog(userId, recoItems, lang);
+    devRecommendationsMemory.set(userId, mapped);
+    return mapped;
   }
 
   /**
@@ -268,9 +340,9 @@ export class RecommendationService {
   async proxyRecommendations(payload: any) {
     try {
       const response = await axios.post(
-        `${env.RECOMMENDATION_SERVICE_URL}/api/v1/recommendations`,
+        `${env.RECOMMENDATION_SERVICE_URL}/api/v1/recommendations?limit=12`,
         payload,
-        { timeout: 5000 }
+        { timeout: 3500 }
       );
       return response.data;
     } catch (err: any) {
@@ -316,73 +388,97 @@ export class RecommendationService {
     lang: LanguageCode = 'en',
     token?: string
   ): Promise<CareerRecommendation[]> {
-    if (!isSupabaseConfigured()) {
-      return this.getMockRecommendations(userId, lang);
-    }
+    const cached = devRecommendationsMemory.get(userId);
 
-    const client = token && !token.includes('dev') && !token.includes('mock')
-      ? getUserClient(token)
-      : getAdminClient();
+    if (isSupabaseReachable()) {
+      const client = token && !token.includes('dev') && !token.includes('mock')
+        ? getUserClient(token)
+        : getAdminClient();
 
-    try {
-      const { data, error } = await client
-        .from('career_recommendations')
-        .select(`
-          id,
-          user_id,
-          career_id,
-          match_score,
-          match_reasons,
-          status,
-          generated_at,
-          career:careers (
+      try {
+        const { data, error } = await client
+          .from('career_recommendations')
+          .select(`
             id,
-            category_id,
-            slug,
-            title,
-            minimum_education,
-            estimated_salary_range,
-            training_duration,
-            growth_demand,
-            is_active,
-            category:career_categories (
+            user_id,
+            career_id,
+            match_score,
+            match_reasons,
+            status,
+            generated_at,
+            career:careers (
               id,
-              code,
-              name,
-              name_hi,
-              name_te,
-              icon_name
-            ),
-            translations:career_translations (
-              language_code,
+              category_id,
+              slug,
               title,
-              description
-            ),
-            career_skills (
-              skill_id,
-              importance,
-              skills (
+              minimum_education,
+              estimated_salary_range,
+              training_duration,
+              growth_demand,
+              is_active,
+              category:career_categories (
                 id,
+                code,
                 name,
                 name_hi,
                 name_te,
-                category,
+                icon_name
+              ),
+              translations:career_translations (
+                language_code,
+                title,
                 description
+              ),
+              career_skills (
+                skill_id,
+                importance,
+                skills (
+                  id,
+                  name,
+                  name_hi,
+                  name_te,
+                  category,
+                  description
+                )
               )
             )
-          )
-        `)
-        .eq('user_id', userId)
-        .order('match_score', { ascending: false });
+          `)
+          .eq('user_id', userId)
+          .order('match_score', { ascending: false });
 
-      if (!error && data && data.length > 0) {
-        return (data || []).map((row: any) => this.formatRecommendationRow(row, lang));
+        if (error && isSupabaseNetworkError(error)) {
+          markSupabaseUnreachable();
+        } else if (!error && data && data.length > 0) {
+          return (data || []).map((row: any) => this.formatRecommendationRow(row, lang));
+        }
+      } catch (e: any) {
+        if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
+        logger.warn('Error fetching recommendations from Supabase:', e.message);
       }
-    } catch (e: any) {
-      logger.warn('Error fetching recommendations from Supabase, returning mock:', e.message);
     }
 
-    return await this.getMockRecommendations(userId, lang);
+    if (cached && cached.length > 0) {
+      return cached;
+    }
+
+    // Only synthesize dynamic recommendations if this user has actually submitted assessment data or skills/interests
+    try {
+      const [profileData, responses] = await Promise.all([
+        profileService.getProfile(userId, token),
+        assessmentService.getUserResponses(userId, token),
+      ]);
+      const hasInputs =
+        responses.length > 0 ||
+        (profileData?.skills?.length || 0) > 0 ||
+        (profileData?.interests?.length || 0) > 0;
+      if (hasInputs) {
+        return await this.generateRecommendations(userId, token, undefined, lang);
+      }
+    } catch (e: any) {
+      logger.warn('Could not synthesize recommendations from profile:', e.message);
+    }
+
+    return [];
   }
 
   private formatRecommendationRow(row: any, lang: LanguageCode = 'en'): CareerRecommendation {
@@ -480,7 +576,7 @@ export class RecommendationService {
   }
 
   private async fetchDbCatalog() {
-    if (!isSupabaseConfigured()) return [];
+    if (!isSupabaseReachable()) return [];
     try {
       const client = getAdminClient();
       const { data, error } = await client
@@ -524,22 +620,26 @@ export class RecommendationService {
         `)
         .eq('is_active', true);
 
-      if (error || !data) return [];
+      if (error || !data) {
+        if (error && isSupabaseNetworkError(error)) markSupabaseUnreachable();
+        return [];
+      }
       return data;
-    } catch {
+    } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
       return [];
     }
   }
 
   /**
    * Intelligent Heuristic Fallback Engine with Strict Eligibility & Multi-Factor Scoring
-   * Scores all active DB careers: Score = 0.40 * Interest + 0.30 * Skill + 0.20 * Education + 0.10 * Preference
+   * Scores all active DB/seed careers: Score = 0.40 * Interest + 0.30 * Skill + 0.20 * Education + 0.10 * Preference
    */
   private async generateFallbackRecommendations(
     payload: any,
     _lang: LanguageCode = 'en'
   ): Promise<Array<{ career_id: string; match_score: number; match_reasons: string[] }>> {
-    logger.info('Executing dynamic fallback recommendation algorithm across live catalog');
+    logger.info('Executing dynamic fallback recommendation algorithm across full 44-career catalog');
 
     const studentEduLevel = payload.profile?.current_education_level || '10th_standard';
     const studentRank = this.getEducationRank(studentEduLevel);
@@ -558,24 +658,34 @@ export class RecommendationService {
       )
       .filter(Boolean);
 
-    const prefEnv = payload.preferences?.preferred_work_environment || 'field_practical';
+    const prefEnvRaw = String(payload.preferences?.preferred_work_environment || 'field_practical').toLowerCase();
+    const prefEnv = ['office_desk', 'remote_desk', 'desk', 'office'].includes(prefEnvRaw)
+      ? 'office_desk'
+      : ['hybrid', 'balanced'].includes(prefEnvRaw)
+      ? 'hybrid'
+      : 'field_practical';
     const prefReloc = payload.preferences?.willingness_to_relocate || 'within_state';
 
     const interestKeywordsByCategory: Record<string, string[]> = {
-      renewable_energy: ['renewable_energy', 'solar', 'electrical', 'electronics', 'technology', 'green'],
+      renewable_energy: ['renewable_energy', 'engineering', 'solar', 'electrical', 'electronics', 'technology', 'green'],
       modern_agriculture: ['agriculture', 'modern_agriculture', 'farming', 'soil', 'science', 'rural', 'drone'],
-      automotive: ['automotive', 'electronics', 'ev', 'vehicle', 'technology', 'trades', 'practical'],
-      healthcare: ['healthcare', 'health', 'science', 'social_work', 'medical', 'nursing'],
-      digital_services: ['digital_services', 'technology', 'entrepreneurship', 'social_work', 'computers', 'government'],
+      automotive: ['automotive', 'engineering', 'electronics', 'ev', 'vehicle', 'technology', 'trades', 'practical'],
+      healthcare: ['healthcare', 'health', 'science', 'social_work', 'medical', 'nursing', 'pharmacy'],
+      digital_services: ['digital_services', 'technology', 'entrepreneurship', 'social_work', 'computers', 'government_services'],
       technical: ['technical', 'technology', 'programming', 'coding', 'software', 'electronics', 'mathematics'],
-      business: ['business', 'finance', 'entrepreneurship', 'marketing', 'accounting', 'design'],
-      government_services: ['government_services', 'government', 'social_work', 'public', 'postal', 'community'],
-      education: ['education', 'teaching', 'social_work', 'creativity', 'communication'],
-      trades: ['trades', 'electrical', 'electronics', 'practical', 'plumbing', 'machining', 'repair', 'hvac'],
+      business: ['business', 'finance', 'entrepreneurship', 'marketing', 'accounting', 'retail', 'commerce'],
+      government_services: ['government_services', 'government', 'social_work', 'public', 'postal', 'community', 'panchayat'],
+      education: ['education', 'teaching', 'training', 'social_work', 'creativity', 'communication'],
+      trades: ['trades', 'engineering', 'electrical', 'electronics', 'practical', 'plumbing', 'machining', 'repair', 'hvac'],
+      design_media: ['design', 'design_media', 'creativity', 'media', 'graphic', 'video', 'apparel', 'tailoring', 'fashion'],
+      logistics_supply: ['logistics', 'logistics_supply', 'supply', 'warehouse', 'inventory', 'fleet', 'delivery', 'transport'],
     };
 
-    const deskCategories = new Set(['technical', 'business', 'education', 'government_services', 'digital_services']);
+    const deskCategories = new Set(['technical', 'business', 'education', 'government_services', 'digital_services', 'design_media']);
     const dbRows = await this.fetchDbCatalog();
+
+    const dedupSeed = new Map<string, any>();
+    for (const c of CAREERS_DATA) dedupSeed.set(c.id, c);
 
     const catalog =
       dbRows.length > 0
@@ -597,64 +707,82 @@ export class RecommendationService {
               category: catCode,
               interests: Array.from(new Set([...(interestKeywordsByCategory[catCode] || [catCode]), ...titleTokens])),
               skills,
-              work_env: deskCategories.has(catCode) ? 'remote_desk' : 'field_practical',
+              work_env: deskCategories.has(catCode) ? 'office_desk' : 'field_practical',
               schemes: 'PMKVY 4.0 / Skill India / NAPS 2.0',
             };
           })
-        : CAREERS_DATA.map((c) => ({
-            id: c.id,
-            title: c.title,
-            min_rank: this.getEducationRank(c.minimum_education),
-            category: c.slug,
-            interests: c.title.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2),
-            skills: [],
-            work_env: 'field_practical',
-            schemes: 'PMKVY 4.0 / NAPS 2.0',
-          }));
+        : Array.from(dedupSeed.values()).map((c) => {
+            const cat = MASTER_CATEGORIES.find((m) => m.id === c.category_id);
+            const catCode = cat?.code || 'trades';
+            const resolvedSkills = (c.skills || []).map((sk: any) => {
+              const mapped = LEGACY_CAREER_SKILL_NAME_MAP[sk.skill_id];
+              const mObj = (mapped && MASTER_SKILLS.find((m) => m.name.toLowerCase() === mapped.toLowerCase())) ||
+                MASTER_SKILLS.find((m) => m.id === sk.skill_id);
+              return (mObj?.name || mapped || '').toLowerCase();
+            }).filter(Boolean);
+            const titleTokens = (c.title || '').toLowerCase().split(/[^a-z0-9]+/).filter((w: string) => w.length > 2);
+            return {
+              id: c.id,
+              title: c.title,
+              min_rank: this.getEducationRank(c.minimum_education),
+              category: catCode,
+              interests: Array.from(new Set([...(interestKeywordsByCategory[catCode] || [catCode]), ...titleTokens])),
+              skills: resolvedSkills,
+              work_env: deskCategories.has(catCode) ? 'office_desk' : 'field_practical',
+              schemes: 'PMKVY 4.0 / NAPS 2.0',
+            };
+          });
 
     const scoredCandidates: Array<{ career_id: string; match_score: number; match_reasons: string[] }> = [];
 
     for (const item of catalog) {
-      if (studentRank < item.min_rank - 1) {
+      // Strict educational eligibility barrier (no relaxing min_rank - 1)
+      if (studentRank < item.min_rank) {
         continue;
       }
 
       const eduDiff = studentRank - item.min_rank;
-      const eduScore = eduDiff >= 0 ? Math.min(100.0, 85.0 + eduDiff * 5.0) : 70.0;
+      const eduScore = Math.min(100.0, 88.0 + eduDiff * 3.0);
 
       let matchedInterestsCount = 0;
       if (studentInterests.length > 0) {
         studentInterests.forEach((interest) => {
-          if (item.interests.some((ci: string) => ci.includes(interest) || interest.includes(ci))) {
+          const tokens = interest.split(/[\s_&]+/).filter((t) => t.length > 2);
+          if (
+            item.interests.some((ci: string) => ci.includes(interest) || interest.includes(ci) || tokens.some((tk) => ci.includes(tk)))
+          ) {
             matchedInterestsCount++;
           }
         });
       }
       const interestScore =
         studentInterests.length === 0
-          ? 75.0
+          ? 65.0
           : matchedInterestsCount > 0
           ? Math.min(100.0, 75.0 + (matchedInterestsCount / Math.max(1, studentInterests.length)) * 25.0)
-          : 35.0;
+          : 25.0;
 
       let matchedSkillsCount = 0;
       if (studentSkills.length > 0) {
         studentSkills.forEach((skill) => {
-          if (item.skills.some((cs: string) => cs.includes(skill) || skill.includes(cs))) {
+          const sTokens = skill.split(/[\s_&]+/).filter((t) => t.length > 2);
+          if (
+            item.skills.some((cs: string) => cs.includes(skill) || skill.includes(cs) || sTokens.some((tk) => cs.includes(tk)))
+          ) {
             matchedSkillsCount++;
           }
         });
       }
       const skillScore =
         studentSkills.length === 0
-          ? 65.0
+          ? 55.0
           : matchedSkillsCount > 0
-          ? Math.min(100.0, 65.0 + (matchedSkillsCount / Math.max(1, item.skills.length)) * 35.0)
-          : 45.0;
+          ? Math.min(100.0, 62.0 + (matchedSkillsCount / Math.max(1, item.skills.length)) * 38.0)
+          : 40.0;
 
-      let prefScore = 75.0;
-      if (prefEnv === item.work_env) prefScore += 15.0;
-      if (prefReloc === 'within_district' && item.work_env === 'field_practical') prefScore += 10.0;
+      let prefScore = prefEnv === 'hybrid' ? 85.0 : 50.0;
+      if (prefEnv === item.work_env) prefScore = 95.0;
+      if (prefReloc === 'within_district' && item.work_env === 'field_practical') prefScore = Math.min(100.0, prefScore + 10.0);
 
       const finalScore = Number(
         (0.40 * interestScore + 0.30 * skillScore + 0.20 * eduScore + 0.10 * prefScore).toFixed(1)
@@ -662,13 +790,13 @@ export class RecommendationService {
 
       const reasons: string[] = [];
       if (matchedInterestsCount > 0) {
-        reasons.push(`Strong alignment with your vocational interest in ${item.interests.slice(0, 2).join(' and ')}`);
+        reasons.push(`Strong alignment with your interest in ${item.category.replace(/_/g, ' ')}`);
       } else {
-        reasons.push(`High regional demand and accessible entry pathway in ${item.category.replace(/_/g, ' ')}`);
+        reasons.push(`High regional demand in ${item.category.replace(/_/g, ' ')}`);
       }
-      reasons.push(`Fully eligible with your ${studentEduLevel.replace(/_/g, ' ')} educational qualification`);
+      reasons.push(`Fully eligible with your ${studentEduLevel.replace(/_/g, ' ')} qualification`);
       if (item.schemes) {
-        reasons.push(`Supported by official government initiative: ${item.schemes}`);
+        reasons.push(`Supported by official initiative: ${item.schemes}`);
       }
 
       scoredCandidates.push({
@@ -679,7 +807,7 @@ export class RecommendationService {
     }
 
     scoredCandidates.sort((a, b) => b.match_score - a.match_score);
-    return scoredCandidates.slice(0, 8);
+    return scoredCandidates.slice(0, 12);
   }
 
   /**
@@ -690,8 +818,6 @@ export class RecommendationService {
     recoItems: Array<{ career_id: string; match_score: number; match_reasons: string[] }>,
     lang: LanguageCode = 'en'
   ): Promise<CareerRecommendation[]> {
-    const isTe = lang === 'te';
-    const isHi = lang === 'hi';
     const dbRows = await this.fetchDbCatalog();
     const dbById = new Map<string, any>();
     for (const r of dbRows) {
@@ -717,6 +843,7 @@ export class RecommendationService {
       }
 
       const c = CAREERS_DATA.find((c) => c.id === item.career_id) || CAREERS_DATA[0];
+      const cat = MASTER_CATEGORIES.find((m) => m.id === c.category_id);
       const trans = c.translations?.[lang] || c.translations?.en;
       const title = trans?.title || c.title;
       const desc = trans?.description || '';
@@ -741,11 +868,11 @@ export class RecommendationService {
           is_active: true,
           created_at: new Date().toISOString(),
           category: {
-            id: c.category_id,
-            code: c.slug,
-            name: isTe ? 'ప్రత్యేక రంగం' : isHi ? 'विशेष क्षेत्र' : 'Vocational Domain',
-            icon_name: 'Briefcase',
-            display_order: index + 1,
+            id: cat?.id || c.category_id,
+            code: cat?.code || c.slug,
+            name: (lang === 'hi' && cat?.name_hi) || (lang === 'te' && cat?.name_te) || cat?.name || 'Vocational Domain',
+            icon_name: cat?.icon_name || 'Briefcase',
+            display_order: cat?.display_order || index + 1,
           },
           translation: {
             title,
@@ -755,14 +882,6 @@ export class RecommendationService {
         },
       } as CareerRecommendation;
     });
-  }
-
-  /**
-   * Mock recommendations for sandbox & testing
-   */
-  private async getMockRecommendations(userId: string, lang: LanguageCode = 'en'): Promise<CareerRecommendation[]> {
-    const fallback = await this.generateFallbackRecommendations({ profile: { current_education_level: '10th_standard' }, interests: [], skills: [] }, lang);
-    return this.mapRecommendationsFromCatalog(userId, fallback, lang);
   }
 }
 

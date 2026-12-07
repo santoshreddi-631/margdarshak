@@ -881,6 +881,173 @@ export const CAREERS_DATA: CareerSeedItem[] = [
       { skill_id: 'b1000000-0000-0000-0000-000000000037', importance: 'recommended' }, // Time Management
     ],
   },
+
+  // 21. Organic Farm & Soil Supervisor (0002)
+  {
+    id: 'a1000000-0000-0000-0000-000000000002',
+    category_id: 'c1000000-0000-0000-0000-000000000002',
+    slug: 'organic-farm-supervisor',
+    title: 'Organic Farm & Soil Supervisor',
+    minimum_education: '10th / 12th Pass',
+    estimated_salary_range: '₹16,000 - ₹25,000 / month',
+    training_duration: '4 Months',
+    growth_demand: 'emerging',
+    verification_status: 'OFFICIAL_VERIFIED',
+    source_url: 'https://pgsindia-ncof.gov.in',
+    official_occupational_code: 'NSDC QP: AGR/Q1201 (Organic Grower)',
+    last_verified_date: '2026-11-26',
+    translations: {
+      en: {
+        title: 'Organic Farm & Soil Supervisor',
+        description: 'Guides farmer clusters in organic certification, soil pH testing, vermicomposting, bio-fertilizers, and drip irrigation optimization.',
+        job_responsibilities: 'Collecting soil samples, monitoring bio-compost pits, maintaining drip lines, and assisting FPOs with PGS-India certification.',
+        pathway_summary: '10th/12th Pass -> ICAR/PKVY Organic Farming Certificate -> FPO Field Supervisor -> Agri-Enterprise Consultant.',
+      },
+      te: {
+        title: 'ఆర్గానిక్ ఫార్మ్ & సాయిల్ సూపర్‌వైజర్',
+        description: 'రైతులకు నేల పిహెచ్ పరీక్షలు, వర్మీ కంపోస్ట్, జీవ ఎరువులు మరియు బిందు సేద్యం ద్వారా సేంద్రీయ వ్యవసాయంలో మార్గదర్శకత్వం అందిస్తారు.',
+        job_responsibilities: 'మట్టి నమూనాల సేకరణ, డ్రిప్ పైపుల నిర్వహణ, సహజ పురుగుమందుల తయారీ మరియు PGS-ఇండియా ధృవీకరణ సహాయం.',
+        pathway_summary: '10వ/12వ తరగతి -> PKVY/ICAR ఆర్గానిక్ శిక్షణ -> FPO ఫీల్డ్ సూపర్‌వైజర్ -> అగ్రి బిజినెస్.',
+      },
+      hi: {
+        title: 'जैविक खेती और मृदा पर्यवेक्षक',
+        description: 'किसान समूहों को मृदा स्वास्थ्य परीक्षण, वर्मीकम्पोस्ट, जैव-उर्वरक और ड्रिप सिंचाई के माध्यम से जैविक खेती में मार्गदर्शन करता है।',
+        job_responsibilities: 'मिट्टी के नमूने जांचना, केंचुआ खाद उत्पादन, ड्रिप सिंचाई देखरेख और पीजीएस-इंडिया जैविक प्रमाणीकरण में सहायता।',
+        pathway_summary: '10वीं/12वीं पास -> पीकेवीवाई/आईसीएआर जैविक प्रशिक्षण -> एफपीओ पर्यवेक्षक -> कृषि उद्यमी।',
+      },
+    },
+    skills: [
+      { skill_id: 'b1000000-0000-0000-0000-000000000004', importance: 'required' }, // Soil pH Testing (base id)
+      { skill_id: 'b1000000-0000-0000-0000-000000000005', importance: 'required' }, // Drip Irrigation Maintenance (base id)
+      { skill_id: 'b1000000-0000-0000-0000-000000000130', importance: 'recommended' }, // Agriculture Fundamentals
+      { skill_id: 'b1000000-0000-0000-0000-000000000010', importance: 'recommended' }, // Customer Communication
+    ],
+  },
+
+  // 22. EV Two-Wheeler Service Specialist (0003)
+  {
+    id: 'a1000000-0000-0000-0000-000000000003',
+    category_id: 'c1000000-0000-0000-0000-000000000003',
+    slug: 'ev-two-wheeler-specialist',
+    title: 'EV Two-Wheeler Service Specialist',
+    minimum_education: '10th Pass + ITI Motor Mechanic',
+    estimated_salary_range: '₹20,000 - ₹32,000 / month',
+    training_duration: '6 Months',
+    growth_demand: 'high',
+    verification_status: 'OFFICIAL_VERIFIED',
+    source_url: 'https://www.skillindiadigital.gov.in',
+    official_occupational_code: 'NSDC QP: ASC/Q1423 (EV Service Technician)',
+    last_verified_date: '2026-11-26',
+    translations: {
+      en: {
+        title: 'EV Two-Wheeler Service Specialist',
+        description: 'Diagnoses, services, and repairs electric scooters, BLDC hub motors, lithium-ion battery packs, and regenerative controllers.',
+        job_responsibilities: 'Running OBD fault diagnostics, checking Battery Management System (BMS) cell balance, replacing throttle/controller harnesses, and servicing brakes.',
+        pathway_summary: '10th Pass + ITI Mechanic -> ASDC EV Service Technician Course -> NAPS Apprenticeship at EV Dealership -> Certified EV Specialist.',
+      },
+      te: {
+        title: 'ఈవీ టూ-వీలర్ సర్వీస్ స్పెషలిస్ట్ (EV Service Specialist)',
+        description: 'ఎలక్ట్రిక్ స్కూటర్లు, BLDC హబ్ మోటార్లు, లిథియం-అయాన్ బ్యాటరీ ప్యాక్‌లు మరియు కంట్రోలర్‌లను పరీక్షించి మరమ్మతు చేసే నిపుణుడు.',
+        job_responsibilities: 'OBD స్కానర్ ద్వారా లోపాలు గుర్తించడం, BMS బ్యాటరీ సెల్ వోల్టేజ్ తనిఖీ, మోటార్ కంట్రోలర్ వైరింగ్ మరియు సర్వీసింగ్ చేయడం.',
+        pathway_summary: '10వ తరగతి + ఐటిఐ మెకానిక్ -> ASDC EV సర్వీస్ కోర్సు -> ఈవీ షోరూమ్‌లో అప్రెంటిస్‌షిప్ -> సర్టిఫైడ్ ఈవీ టెక్నీషియన్.',
+      },
+      hi: {
+        title: 'ईवी टू-व्हीलर सर्विस विशेषज्ञ (EV Service Specialist)',
+        description: 'इलेक्ट्रिक स्कूटर, बीएलडीसी मोटर, लिथियम-आयन बैटरी पैक और मोटर कंट्रोलर की जांच और मरम्मत करता है।',
+        job_responsibilities: 'ओबीडी स्कैनर से फॉल्ट कोड जांचना, बैटरी मैनेजमेंट सिस्टम (BMS) संतुलन देखना, कंट्रोलर वायरिंग और सर्विसिंग करना।',
+        pathway_summary: '10वीं पास + आईटीआई मोटर मैकेनिक -> एएसडीसी ईवी सर्विस कोर्स -> ईवी शोरूम अप्रेंटिसशिप -> प्रमाणित ईवी तकनीशियन।',
+      },
+    },
+    skills: [
+      { skill_id: 'b1000000-0000-0000-0000-000000000006', importance: 'required' }, // EV Diagnostic Scanner
+      { skill_id: 'b1000000-0000-0000-0000-000000000007', importance: 'required' }, // Battery Management Systems
+      { skill_id: 'b1000000-0000-0000-0000-000000000002', importance: 'recommended' }, // Multimeter Testing
+      { skill_id: 'b1000000-0000-0000-0000-000000000011', importance: 'recommended' }, // Problem Solving
+    ],
+  },
+
+  // 23. Rural Community Health Facilitator (0004)
+  {
+    id: 'a1000000-0000-0000-0000-000000000004',
+    category_id: 'c1000000-0000-0000-0000-000000000004',
+    slug: 'rural-health-facilitator',
+    title: 'Rural Community Health Facilitator',
+    minimum_education: '12th Pass (Any Stream)',
+    estimated_salary_range: '₹15,000 - ₹24,000 / month',
+    training_duration: '6 Months',
+    growth_demand: 'steady',
+    verification_status: 'OFFICIAL_VERIFIED',
+    source_url: 'https://nhm.gov.in',
+    official_occupational_code: 'NSDC QP: HSS/Q5102 (Community Health Worker)',
+    last_verified_date: '2026-11-26',
+    translations: {
+      en: {
+        title: 'Rural Community Health Facilitator',
+        description: 'Supports primary health centers and village wellness clinics with vitals screening, immunization outreach, maternal care tracking, and telemedicine.',
+        job_responsibilities: 'Recording blood pressure, blood sugar, and body temperature, updating ABHA digital health cards, assisting ANMs, and running village hygiene awareness camps.',
+        pathway_summary: '12th Pass -> 6-Month HSSC General Duty / Community Health Training -> Primary Health Center Internship -> Village Health Facilitator.',
+      },
+      te: {
+        title: 'గ్రామీణ కమ్యూనిటీ హెల్త్ ఫెసిలిటేటర్',
+        description: 'గ్రామ ఆరోగ్య కేంద్రాలు మరియు ప్రాథమిక ఆరోగ్య కేంద్రాలలో రక్తపోటు, షుగర్ పరీక్షలు, టీకాల కార్యక్రమం మరియు టెలిమెడిసిన్ సేవల్లో సహాయం చేస్తుంది.',
+        job_responsibilities: 'రోగుల వైటల్స్ (BP, పల్స్, గ్లూకోజ్) నమోదు చేయడం, ABHA హెల్త్ కార్డుల అప్‌డేట్, గర్భిణీ స్త్రీలకు మరియు పిల్లలకు ఆరోగ్య అవగాహన కల్పించడం.',
+        pathway_summary: '12వ తరగతి -> 6 నెలల HSSC కమ్యూనిటీ హెల్త్ ట్రైనింగ్ -> PHC ఇంటర్న్‌షిప్ -> గ్రామీణ ఆరోగ్య సహాయకులు.',
+      },
+      hi: {
+        title: 'ग्रामीण सामुदायिक स्वास्थ्य सहायक',
+        description: 'ग्रामीण स्वास्थ्य केंद्रों में प्राथमिक जांच, टीकाकरण अभियान, मातृ एवं शिशु स्वास्थ्य रिकॉर्ड और टेलीमेडिसिन सेवाओं में सहायता करता है।',
+        job_responsibilities: 'बीपी, शुगर और तापमान जांचना, आयुष्मान भारत डिजिटल हेल्थ कार्ड (ABHA) अपडेट करना, और ग्रामीण स्वास्थ्य शिविरों का समन्वय करना।',
+        pathway_summary: '12वीं पास -> 6 महीने का एचएसएससी सामुदायिक स्वास्थ्य प्रशिक्षण -> प्राथमिक स्वास्थ्य केंद्र इंटर्नशिप -> स्वास्थ्य सहायक।',
+      },
+    },
+    skills: [
+      { skill_id: 'b1000000-0000-0000-0000-000000000008', importance: 'required' }, // Patient Vitals Recording
+      { skill_id: 'b1000000-0000-0000-0000-000000000204', importance: 'required' }, // First Aid & Patient Care
+      { skill_id: 'b1000000-0000-0000-0000-000000000010', importance: 'required' }, // Customer Communication
+      { skill_id: 'b1000000-0000-0000-0000-000000000215', importance: 'recommended' }, // Record Keeping
+    ],
+  },
+
+  // 24. Village CSC Digital Services Operator (0005)
+  {
+    id: 'a1000000-0000-0000-0000-000000000005',
+    category_id: 'c1000000-0000-0000-0000-000000000005',
+    slug: 'csc-digital-operator',
+    title: 'Village CSC Digital Services Operator',
+    minimum_education: '10th / 12th Pass',
+    estimated_salary_range: '₹15,000 - ₹26,000 / month',
+    training_duration: '2 Months',
+    growth_demand: 'high',
+    verification_status: 'OFFICIAL_VERIFIED',
+    source_url: 'https://www.cscacademy.org',
+    official_occupational_code: 'NSDC QP: SSC/Q2212 (CSC Digital Seva VLE)',
+    last_verified_date: '2026-11-26',
+    translations: {
+      en: {
+        title: 'Village CSC Digital Services Operator',
+        description: 'Delivers e-Governance, banking, passport, PAN, Aadhaar update, PM-KISAN, and insurance certificates to rural citizens via Common Service Centres.',
+        job_responsibilities: 'Operating DigiSeva portals, biometric DigiPay cash withdrawals, scanning/uploading citizen forms, utility bill payments, and railway ticketing.',
+        pathway_summary: '10th / 12th Pass -> Basic Computer & TEC Certificate -> CSC VLE / Operator Registration -> Self-Employed Digital Seva Kendra Owner.',
+      },
+      te: {
+        title: 'విలేజ్ సిఎస్సి డిజిటల్ సర్వీసెస్ ఆపరేటర్',
+        description: 'గ్రామ కామన్ సర్వీస్ సెంటర్ (CSC / మీ-సేవ) ద్వారా పౌరులకు ఆధార్, పాన్ కార్డు, కుల/ఆదాయ ధృవీకరణ పత్రాలు, PM-KISAN మరియు బ్యాంకింగ్ సేవలు అందిస్తారు.',
+        job_responsibilities: 'డిజిసేవా పోర్టల్ నిర్వహణ, బయోమెట్రిక్ బ్యాంకింగ్ లావాదేవీలు, దరఖాస్తుల స్కానింగ్, విద్యుత్ బిల్లుల చెల్లింపు మరియు రైల్వే టికెట్ బుకింగ్.',
+        pathway_summary: '10వ/12వ తరగతి -> కంప్యూటర్ & TEC సర్టిఫికెట్ -> CSC VLE రిజిస్ట్రేషన్ -> స్వయం ఉపాధి డిజిటల్ సేవా కేంద్రం.',
+      },
+      hi: {
+        title: 'ग्रामीण सीएससी डिजिटल सेवा ऑपरेटर (VLE)',
+        description: 'कॉमन सर्विस सेंटर (जन सेवा केंद्र) के माध्यम से ग्रामीण नागरिकों को ई-गवर्नेंस, बैंकिंग, पैन कार्ड, प्रमाण-पत्र और सरकारी योजनाओं की सेवाएं देता है।',
+        job_responsibilities: 'डिजिटल सेवा पोर्टल चलाना, डिजीपे से आधार बैंकिंग, दस्तावेज़ स्कैनिंग, आय/निवास प्रमाण पत्र आवेदन और ऑनलाइन बिल भुगतान।',
+        pathway_summary: '10वीं/12वीं पास -> बेसिक कंप्यूटर व टीईसी सर्टिफिकेट -> सीएससी पंजीकरण -> स्वरोजगार डिजिटल सेवा केंद्र।',
+      },
+    },
+    skills: [
+      { skill_id: 'b1000000-0000-0000-0000-000000000009', importance: 'required' }, // Digital Data Entry
+      { skill_id: 'b1000000-0000-0000-0000-000000000215', importance: 'required' }, // Record Keeping
+      { skill_id: 'b1000000-0000-0000-0000-000000000010', importance: 'recommended' }, // Customer Communication
+    ],
+  },
 ];
 
 CAREERS_DATA.push(...EXPANDED_CAREERS);

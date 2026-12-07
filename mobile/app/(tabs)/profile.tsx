@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -7,7 +8,7 @@ import {
   Pressable,
   useWindowDimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   User as UserIcon,
@@ -30,6 +31,7 @@ import {
   Shield,
   Trash2,
   CheckCircle,
+  RotateCcw,
 } from 'lucide-react-native';
 import { Colors, Spacing, Typography, BorderRadius, Shadows } from '@/constants/theme';
 import { Header } from '@/components/ui/Header';
@@ -38,6 +40,13 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useAuth, type SupportedLanguage } from '@/context/AuthContext';
 import { getStudentProfile, getCompletedAssessment } from '@/services/assessmentStorage';
+import {
+  fetchUserProfile,
+  fetchRecommendations,
+  resetAssessmentApi,
+  type ApiRecommendation,
+  type ApiUserProfile,
+} from '@/services/api';
 import type { StudentProfile, AssessmentResponse } from '@/models/assessment';
 
 const SUPPORTED_LANGUAGES = [
@@ -91,51 +100,142 @@ export default function ProfileScreen() {
 
   const [activeTab, setActiveTab] = useState<'achievements' | 'language'>('achievements');
   const [detailedProfile, setDetailedProfile] = useState<StudentProfile | null>(null);
+  const [remoteProfile, setRemoteProfile] = useState<ApiUserProfile | null>(null);
   const [completedAssessment, setCompletedAssessment] = useState<AssessmentResponse | null>(null);
-  const [activities, setActivities] = useState<ActivityItem[]>(INITIAL_ACTIVITIES);
+  const [recommendations, setRecommendations] = useState<ApiRecommendation[]>([]);
+  const [dismissedActivityIds, setDismissedActivityIds] = useState<string[]>([]);
   const [selectedActivityMenu, setSelectedActivityMenu] = useState<string | null>(null);
+  const [resetModalVisible, setResetModalVisible] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetBanner, setResetBanner] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function loadData() {
-      const [p, a] = await Promise.all([
+  const loadData = useCallback(async () => {
+    try {
+      const [p, a, remote, recs] = await Promise.all([
         getStudentProfile(),
         getCompletedAssessment(),
+        fetchUserProfile().catch(() => null),
+        fetchRecommendations(language).catch(() => []),
       ]);
       setDetailedProfile(p);
       setCompletedAssessment(a);
+      setRemoteProfile(remote);
+      setRecommendations(Array.isArray(recs) ? recs : []);
+    } catch {
+      // keep existing UI state cleanly
     }
-    loadData();
-  }, []);
+  }, [language]);
 
-  const displayName = detailedProfile?.name || profile?.name || user?.fullName || 'Rahul Sharma';
-  const displayLocation = detailedProfile?.district && detailedProfile?.state
-    ? `${detailedProfile.district}, ${detailedProfile.state}`
-    : profile?.district && profile?.state
-    ? `${profile.district}, ${profile.state}`
-    : 'Sehore District, Madhya Pradesh';
+  useFocusEffect(
+    useCallback(() => {
+      void loadData();
+    }, [loadData])
+  );
 
-  const displayEducation = detailedProfile?.currentEducationLevel
-    ? detailedProfile.currentEducationLevel.replace('_', ' ').toUpperCase()
-    : profile?.educationLevel
-    ? profile.educationLevel.replace('_', ' ').toUpperCase()
-    : 'Class 10 (Matriculation)';
+  const displayName =
+    detailedProfile?.name ||
+    remoteProfile?.full_name ||
+    profile?.name ||
+    user?.fullName ||
+    user?.email?.split('@')[0] ||
+    'Student';
 
-  const userSkills = detailedProfile?.technicalSkills && detailedProfile.technicalSkills.length > 0
-    ? detailedProfile.technicalSkills.map((s) => s.replace(/_/g, ' '))
-    : ['Basic House Wiring', 'Solar Panel Mounting', 'Smartphone Repair'];
+  const resolvedDistrict = detailedProfile?.district || remoteProfile?.district || profile?.district || '';
+  const resolvedState = detailedProfile?.state || remoteProfile?.state || profile?.state || '';
+  const displayLocation =
+    resolvedDistrict && resolvedState
+      ? `${resolvedDistrict}, ${resolvedState}`
+      : resolvedState || resolvedDistrict || 'Tap Edit to set your district & state';
+
+  const rawEdu =
+    completedAssessment?.education?.qualification ||
+    detailedProfile?.currentEducationLevel ||
+    remoteProfile?.current_education_level ||
+    profile?.educationLevel ||
+    '';
+  const displayEducation = rawEdu
+    ? rawEdu.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+    : 'Education not set yet';
+
+  const assessmentSkillsList = completedAssessment?.skillProficiencies
+    ? Object.entries(completedAssessment.skillProficiencies)
+        .filter(([, level]) => Boolean(level))
+        .map(([k, level]) => `${k.replace(/_/g, ' ')} (${level})`)
+    : [];
+
+  const remoteSkillsList = Array.isArray(remoteProfile?.skills)
+    ? remoteProfile!.skills.map((s) => s.skill?.name || '').filter(Boolean)
+    : [];
+
+  const userSkills =
+    detailedProfile?.technicalSkills && detailedProfile.technicalSkills.length > 0
+      ? detailedProfile.technicalSkills.map((s) => s.replace(/_/g, ' '))
+      : assessmentSkillsList.length > 0
+      ? assessmentSkillsList
+      : remoteSkillsList;
+
+  const computedActivities: ActivityItem[] = [
+    ...(completedAssessment && recommendations.length > 0
+      ? recommendations.slice(0, 2).map((rec, idx) => ({
+          id: `rec-act-${rec.career_id}`,
+          title: rec.career?.title || rec.career?.translation?.title || 'Recommended Pathway',
+          sub: `${Math.round(rec.match_score)}% AI match • Tap Roadmap to track progress`,
+          icon: idx === 0 ? Award : Wrench,
+          iconBg: idx === 0 ? Colors.mint : Colors.primaryBg,
+          iconColor: idx === 0 ? Colors.dark : Colors.primaryDark,
+        }))
+      : []),
+    ...(completedAssessment
+      ? [
+          {
+            id: 'act-assessment-done',
+            title: 'Career Assessment Completed',
+            sub: `${completedAssessment.interests?.length || 0} interest areas evaluated`,
+            icon: ClipboardCheck,
+            iconBg: Colors.tagAmberBg,
+            iconColor: Colors.tagAmberText,
+          },
+        ]
+      : [
+          {
+            id: 'act-take-assessment',
+            title: 'Complete Career Aptitude Assessment',
+            sub: 'Unlock personalized career matches and roadmaps',
+            icon: Sparkles,
+            iconBg: Colors.primaryBg,
+            iconColor: Colors.primaryDark,
+          },
+        ]),
+  ].filter((a) => !dismissedActivityIds.includes(a.id));
+
+  const activities = computedActivities;
 
   const handleSignOut = async () => {
     await resetOnboarding();
     router.replace('/(auth)/welcome');
   };
 
+  const handleResetAssessment = async () => {
+    setIsResetting(true);
+    try {
+      await resetAssessmentApi();
+      setCompletedAssessment(null);
+      setRecommendations([]);
+      setResetModalVisible(false);
+      setResetBanner('Assessment reset! You can retake the questionnaire anytime.');
+      await loadData();
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   const handleRemoveActivity = (id: string) => {
-    setActivities((prev) => prev.filter((a) => a.id !== id));
+    setDismissedActivityIds((prev) => [...prev, id]);
     setSelectedActivityMenu(null);
   };
 
   const handleCompleteActivity = (id: string) => {
-    setActivities((prev) => prev.filter((a) => a.id !== id));
+    setDismissedActivityIds((prev) => [...prev, id]);
     setSelectedActivityMenu(null);
   };
 
@@ -236,12 +336,46 @@ export default function ProfileScreen() {
 
         {activeTab === 'achievements' ? (
           <>
-            {/* About Student Bio Section (Image 3) */}
+            {resetBanner && (
+              <Card variant="mint" padding="sm" style={{ marginBottom: Spacing.md }}>
+                <Text style={{ color: Colors.dark, fontWeight: Typography.fontWeights.semibold, fontSize: Typography.fontSizes.subtext }}>
+                  {resetBanner}
+                </Text>
+              </Card>
+            )}
+
+            {/* About Student Bio Section */}
             <View style={styles.sectionBlock}>
-              <Text style={styles.sectionHeading}>About</Text>
+              <Text style={styles.sectionHeading}>About & Assessment Status</Text>
               <Text style={styles.aboutParagraph}>
-                Focused vocational trade student interested in renewable energy, solar PV systems, and agricultural electrification. Actively completing state skill development roadmaps and PMKVY programs.
+                {completedAssessment
+                  ? `${displayName} (${displayEducation}) has completed the AI Career Assessment${
+                      recommendations[0]?.career?.title
+                        ? ` with top match: ${recommendations[0].career.title}`
+                        : ''
+                    }.`
+                  : `${displayName} • ${displayEducation}. Complete the career assessment or update your skills in Edit Profile to generate personalized career roadmaps.`}
               </Text>
+
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: Spacing.sm, flexWrap: 'wrap' }}>
+                <Button
+                  title={completedAssessment ? 'Retake Assessment' : 'Take Assessment'}
+                  size="sm"
+                  variant="primary"
+                  leftIcon={<ClipboardCheck size={14} color="#FFFFFF" />}
+                  onPress={() => router.push('/assessment')}
+                />
+                {completedAssessment && (
+                  <Button
+                    title="Reset Assessment"
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<RotateCcw size={14} color={Colors.danger} />}
+                    onPress={() => setResetModalVisible(true)}
+                    textStyle={{ color: Colors.danger }}
+                  />
+                )}
+              </View>
             </View>
 
             {/* Upcoming Activities & Milestones (Image 3 List with 3-Dots Action Menu) */}
@@ -325,15 +459,28 @@ export default function ProfileScreen() {
 
             {/* Technical Skills Inventory */}
             <View style={styles.sectionBlock}>
-              <Text style={styles.sectionHeading}>Technical Skills Portfolio</Text>
-              <View style={styles.skillsChipGrid}>
-                {userSkills.map((skill, index) => (
-                  <View key={index} style={styles.skillPill}>
-                    <Check size={13} color={Colors.mintDark} strokeWidth={3} />
-                    <Text style={styles.skillPillText}>{skill}</Text>
-                  </View>
-                ))}
+              <View style={styles.sectionHeaderRow}>
+                <Text style={styles.sectionHeading}>Skills Portfolio</Text>
+                <Pressable onPress={() => router.push('/profile/edit')}>
+                  <Text style={styles.sectionCountText}>+ Update</Text>
+                </Pressable>
               </View>
+              {userSkills.length === 0 ? (
+                <Card variant="elevated" style={styles.emptyActivityCard}>
+                  <Text style={styles.emptyActivitySub}>
+                    No skills declared yet. Add your existing skills or complete the assessment to get tailored roadmaps.
+                  </Text>
+                </Card>
+              ) : (
+                <View style={styles.skillsChipGrid}>
+                  {userSkills.map((skill, index) => (
+                    <View key={index} style={styles.skillPill}>
+                      <Check size={13} color={Colors.mintDark} strokeWidth={3} />
+                      <Text style={styles.skillPillText}>{skill}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
             </View>
           </>
         ) : (
@@ -399,6 +546,40 @@ export default function ProfileScreen() {
           />
         </View>
       </ScrollView>
+
+      {/* Assessment Reset Confirmation Modal (works cleanly on Android & Web) */}
+      <Modal
+        visible={resetModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setResetModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Card variant="elevated" style={styles.modalBox}>
+            <Text style={styles.sectionHeading}>Reset Career Assessment?</Text>
+            <Text style={[styles.aboutParagraph, { marginBottom: Spacing.md }]}>
+              This clears your saved assessment answers and generated recommendations so you can start fresh. Your profile account will remain intact.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button
+                title="Cancel"
+                variant="outline"
+                size="sm"
+                onPress={() => setResetModalVisible(false)}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title={isResetting ? 'Resetting...' : 'Yes, Reset'}
+                variant="primary"
+                size="sm"
+                onPress={() => void handleResetAssessment()}
+                disabled={isResetting}
+                style={{ flex: 1, backgroundColor: Colors.danger }}
+              />
+            </View>
+          </Card>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -767,5 +948,18 @@ const styles = StyleSheet.create({
   },
   adminToggleTextActive: {
     color: Colors.dark,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.lg,
+  },
+  modalBox: {
+    width: '100%',
+    maxWidth: 420,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.xl,
   },
 });

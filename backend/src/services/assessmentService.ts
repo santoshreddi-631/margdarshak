@@ -1,4 +1,10 @@
-import { getAdminClient, getUserClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  getUserClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
 import { AssessmentQuestion, AssessmentOption, AssessmentResponse, LanguageCode } from '../types';
 import { ASSESSMENT_QUESTIONS_DATA } from '../data/assessmentQuestionsData';
 import { logger } from '../utils/logger';
@@ -12,7 +18,7 @@ export class AssessmentService {
    * Loads directly from database tables assessment_questions and assessment_options.
    */
   async getQuestions(section?: string, lang: LanguageCode = 'en'): Promise<AssessmentQuestion[]> {
-    if (isSupabaseConfigured()) {
+    if (isSupabaseReachable()) {
       try {
         const client = getAdminClient();
         let query = client
@@ -45,7 +51,9 @@ export class AssessmentService {
 
         const { data, error } = await query;
 
-        if (!error && data && data.length > 0) {
+        if (error) {
+          if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+        } else if (data && data.length > 0) {
           return data.map((q: any) => {
             let localizedQuestion = q.question_text;
             if (lang === 'hi' && q.question_text_hi) localizedQuestion = q.question_text_hi;
@@ -79,7 +87,8 @@ export class AssessmentService {
             } as AssessmentQuestion;
           });
         }
-      } catch (err) {
+      } catch (err: any) {
+        if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
         logger.warn('Failed querying assessment questions from database, using cached catalog', err);
       }
     }
@@ -102,66 +111,71 @@ export class AssessmentService {
     }>,
     token?: string
   ) {
-    if (!isSupabaseConfigured()) {
-      devDraftsMemory.set(userId, responses);
+    devDraftsMemory.set(userId, responses);
+
+    if (!isSupabaseReachable()) {
       return { count: responses.length, submitted_at: new Date().toISOString() };
     }
 
-    const client = token && !token.includes('dev') && !token.includes('mock')
-      ? getUserClient(token)
-      : getAdminClient();
+    try {
+      const client = token && !token.includes('dev') && !token.includes('mock')
+        ? getUserClient(token)
+        : getAdminClient();
 
-    const records = responses.map((r) => ({
-      user_id: userId,
-      question_id: r.question_id,
-      selected_option_ids: r.selected_option_ids,
-      rating_value: r.rating_value || null,
-      text_response: r.text_response || null,
-      updated_at: new Date().toISOString(),
-    }));
+      const records = responses.map((r) => ({
+        user_id: userId,
+        question_id: r.question_id,
+        selected_option_ids: r.selected_option_ids,
+        rating_value: r.rating_value || null,
+        text_response: r.text_response || null,
+        updated_at: new Date().toISOString(),
+      }));
 
-    // Delete prior responses for these specific questions to avoid duplicates
-    const questionIds = responses.map((r) => r.question_id);
-    await client
-      .from('assessment_responses')
-      .delete()
-      .eq('user_id', userId)
-      .in('question_id', questionIds);
+      const questionIds = responses.map((r) => r.question_id);
+      if (questionIds.length > 0) {
+        await client
+          .from('assessment_responses')
+          .delete()
+          .eq('user_id', userId)
+          .in('question_id', questionIds);
+      }
 
-    const { data, error } = await client
-      .from('assessment_responses')
-      .insert(records)
-      .select();
+      const { data, error } = await client
+        .from('assessment_responses')
+        .insert(records)
+        .select();
 
-    if (error) {
-      logger.error('Error inserting assessment responses:', error);
-      // If error occurs, keep in dev fallback memory
-      devDraftsMemory.set(userId, responses);
+      if (error) {
+        if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+        logger.warn('Error inserting assessment responses into Supabase, keeping in memory:', error.message);
+        return { count: responses.length, responses };
+      }
+
+      devDraftsMemory.set(userId, data || responses);
+      return {
+        count: data?.length || responses.length,
+        responses: data as AssessmentResponse[],
+      };
+    } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+      logger.warn('Failed syncing assessment responses to Supabase:', err.message);
       return { count: responses.length, responses };
     }
-
-    // Keep memory cache synced
-    devDraftsMemory.set(userId, data || responses);
-
-    return {
-      count: data?.length || 0,
-      responses: data as AssessmentResponse[],
-    };
   }
 
   /**
    * Get user's existing assessment responses from assessment_responses table.
    */
   async getUserResponses(userId: string, token?: string): Promise<AssessmentResponse[]> {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return (devDraftsMemory.get(userId) || []) as AssessmentResponse[];
     }
 
-    const client = token && !token.includes('dev') && !token.includes('mock')
-      ? getUserClient(token)
-      : getAdminClient();
-
     try {
+      const client = token && !token.includes('dev') && !token.includes('mock')
+        ? getUserClient(token)
+        : getAdminClient();
+
       const { data, error } = await client
         .from('assessment_responses')
         .select(`
@@ -181,10 +195,13 @@ export class AssessmentService {
         `)
         .eq('user_id', userId);
 
-      if (!error && data && data.length > 0) {
+      if (error) {
+        if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+      } else if (data && data.length > 0) {
         return data as AssessmentResponse[];
       }
     } catch (e: any) {
+      if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
       logger.warn('Error fetching assessment responses from Supabase:', e.message);
     }
 
@@ -241,20 +258,31 @@ export class AssessmentService {
   }
 
   /**
-   * Clear all assessment responses for a student (reset assessment)
+   * Clear all assessment responses & generated recommendations for a student (reset assessment)
    */
-  async clearResponses(userId: string, token?: string) {
+  async clearResponses(userId: string, _token?: string) {
     devDraftsMemory.delete(userId);
-
-    if (isSupabaseConfigured()) {
-      const client = token && !token.includes('dev') && !token.includes('mock')
-        ? getUserClient(token)
-        : getAdminClient();
-
-      await client.from('assessment_responses').delete().eq('user_id', userId);
+    try {
+      const { recommendationService } = await import('./recommendationService');
+      recommendationService.clearUserMemory(userId);
+    } catch {
+      // Ignore if recommendationService is not yet initialized
     }
 
-    return { cleared: true, message: 'Assessment responses cleared successfully' };
+    if (isSupabaseReachable()) {
+      try {
+        const client = getAdminClient();
+        await Promise.all([
+          client.from('assessment_responses').delete().eq('user_id', userId),
+          client.from('career_recommendations').delete().eq('user_id', userId),
+        ]);
+      } catch (err: any) {
+        if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+        logger.warn('Error clearing Supabase assessment/recommendation records:', err.message);
+      }
+    }
+
+    return { cleared: true, message: 'Assessment responses and recommendations cleared successfully' };
   }
 
   /**

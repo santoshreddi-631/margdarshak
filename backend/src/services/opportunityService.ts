@@ -1,4 +1,9 @@
-import { getAdminClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
 import { LanguageCode, Opportunity, OpportunityCategory } from '../types';
 import { NotFoundError } from '../utils/appError';
 import { logger } from '../utils/logger';
@@ -25,51 +30,60 @@ export class OpportunityService {
    * Get active government schemes, internships, jobs, apprenticeships, and skilling opportunities
    */
   async getOpportunities(category?: string, lang: LanguageCode = 'en'): Promise<Opportunity[]> {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return this.getMockOpportunities(category, lang);
     }
 
-    const client = getAdminClient();
-    let query = client
-      .from('opportunities')
-      .select('*')
-      .eq('is_active', true)
-      .order('last_verified_date', { ascending: false })
-      .order('created_at', { ascending: false });
+    try {
+      const client = getAdminClient();
+      let query = client
+        .from('opportunities')
+        .select('*')
+        .eq('is_active', true)
+        .order('last_verified_date', { ascending: false })
+        .order('created_at', { ascending: false });
 
-    if (category && category !== 'all') {
-      query = query.eq('category', category);
-    }
+      if (category && category !== 'all') {
+        query = query.eq('category', category);
+      }
 
-    const { data, error } = await query;
+      const { data, error } = await query;
 
-    if (error) {
-      logger.error('Error fetching opportunities:', error);
+      if (error || !data || data.length === 0) {
+        if (error) {
+          if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+          logger.warn('Opportunities DB unavailable, using full fallback catalog:', error.message);
+        }
+        return this.getMockOpportunities(category, lang);
+      }
+
+      return data.map((o: any) => ({
+        id: o.id,
+        title: (lang === 'hi' && o.title_hi) || (lang === 'te' && o.title_te) || o.title,
+        ministry_or_agency: o.ministry_or_agency,
+        category: o.category as OpportunityCategory,
+        financial_benefit: o.financial_benefit,
+        eligibility_criteria: o.eligibility_criteria,
+        portal_url: o.portal_url,
+        deadline_notice: o.deadline_notice,
+        is_active: o.is_active,
+        verification_status: o.verification_status,
+        source_url: o.source_url,
+        last_verified_date: o.last_verified_date,
+        created_at: o.created_at,
+      }));
+    } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+      logger.warn('Failed fetching opportunities, using fallback catalog:', err.message);
       return this.getMockOpportunities(category, lang);
     }
-
-    return (data || []).map((o: any) => ({
-      id: o.id,
-      title: (lang === 'hi' && o.title_hi) || (lang === 'te' && o.title_te) || o.title,
-      ministry_or_agency: o.ministry_or_agency,
-      category: o.category as OpportunityCategory,
-      financial_benefit: o.financial_benefit,
-      eligibility_criteria: o.eligibility_criteria,
-      portal_url: o.portal_url,
-      deadline_notice: o.deadline_notice,
-      is_active: o.is_active,
-      verification_status: o.verification_status,
-      source_url: o.source_url,
-      last_verified_date: o.last_verified_date,
-      created_at: o.created_at,
-    }));
   }
 
   /**
    * Get verified national & state job/internship/apprenticeship portals directory
    */
   async getPortals(portalType?: string, lang: LanguageCode = 'en'): Promise<JobPortalItem[]> {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return this.getMockPortals(portalType, lang);
     }
 
@@ -87,7 +101,10 @@ export class OpportunityService {
 
       const { data, error } = await query;
       if (error || !data || data.length === 0) {
-        if (error) logger.error('Error fetching job portals:', error);
+        if (error) {
+          if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+          logger.warn('Job portals DB unavailable, using fallback portals:', error.message);
+        }
         return this.getMockPortals(portalType, lang);
       }
 
@@ -118,38 +135,47 @@ export class OpportunityService {
    * Get opportunity by ID
    */
   async getOpportunityById(id: string, lang: LanguageCode = 'en'): Promise<Opportunity> {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       const mock = this.getMockOpportunities(undefined, lang).find((o) => o.id === id);
       if (!mock) throw new NotFoundError(`Opportunity with ID ${id} not found`);
       return mock;
     }
 
-    const client = getAdminClient();
-    const { data, error } = await client
-      .from('opportunities')
-      .select('*')
-      .eq('id', id)
-      .eq('is_active', true)
-      .single();
+    try {
+      const client = getAdminClient();
+      const { data, error } = await client
+        .from('opportunities')
+        .select('*')
+        .eq('id', id)
+        .eq('is_active', true)
+        .single();
 
-    if (error || !data) {
+      if (error || !data) {
+        if (error && isSupabaseNetworkError(error)) markSupabaseUnreachable();
+        const mock = this.getMockOpportunities(undefined, lang).find((o) => o.id === id);
+        if (mock) return mock;
+        throw new NotFoundError(`Opportunity with ID ${id} not found`);
+      }
+
+      return {
+        id: data.id,
+        title: (lang === 'hi' && data.title_hi) || (lang === 'te' && data.title_te) || data.title,
+        ministry_or_agency: data.ministry_or_agency,
+        category: data.category as OpportunityCategory,
+        financial_benefit: data.financial_benefit,
+        eligibility_criteria: data.eligibility_criteria,
+        portal_url: data.portal_url,
+        deadline_notice: data.deadline_notice,
+        is_active: data.is_active,
+        created_at: data.created_at,
+      };
+    } catch (err: any) {
+      if (err instanceof NotFoundError) throw err;
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
       const mock = this.getMockOpportunities(undefined, lang).find((o) => o.id === id);
       if (mock) return mock;
       throw new NotFoundError(`Opportunity with ID ${id} not found`);
     }
-
-    return {
-      id: data.id,
-      title: (lang === 'hi' && data.title_hi) || (lang === 'te' && data.title_te) || data.title,
-      ministry_or_agency: data.ministry_or_agency,
-      category: data.category as OpportunityCategory,
-      financial_benefit: data.financial_benefit,
-      eligibility_criteria: data.eligibility_criteria,
-      portal_url: data.portal_url,
-      deadline_notice: data.deadline_notice,
-      is_active: data.is_active,
-      created_at: data.created_at,
-    };
   }
 
   // --- Seed Fallback Data ---

@@ -1,4 +1,10 @@
-import { getAdminClient, getUserClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  getUserClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
 import { SavedResource } from '../types';
 import { logger } from '../utils/logger';
 
@@ -10,8 +16,8 @@ export class BookmarkService {
    * Get all bookmarked resources for a student
    */
   async getBookmarkedResources(userId: string, token?: string): Promise<SavedResource[]> {
-    if (!isSupabaseConfigured()) {
-      return devBookmarksMemory.get(userId) || this.getMockBookmarks(userId);
+    if (!isSupabaseReachable()) {
+      return devBookmarksMemory.get(userId) || [];
     }
 
     const client = token ? getUserClient(token) : getAdminClient();
@@ -23,14 +29,17 @@ export class BookmarkService {
         .eq('user_id', userId)
         .order('created_at', { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (!error && data && data.length > 0) {
         return data as SavedResource[];
       }
     } catch (e: any) {
+      if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
       logger.warn('Error fetching saved resources from Supabase:', e.message);
     }
 
-    return devBookmarksMemory.get(userId) || this.getMockBookmarks(userId);
+    return devBookmarksMemory.get(userId) || [];
   }
 
   /**
@@ -64,7 +73,7 @@ export class BookmarkService {
       devBookmarksMemory.set(userId, list);
     }
 
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return fallbackRecord;
     }
 
@@ -86,10 +95,13 @@ export class BookmarkService {
         .select()
         .single();
 
-      if (!error && data) {
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (!error && data) {
         return data as SavedResource;
       }
     } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
       logger.warn('Error bookmarking resource in Supabase, stored in memory:', err.message);
     }
 
@@ -106,18 +118,20 @@ export class BookmarkService {
       list.filter((item) => item.id !== resourceId && item.url !== resourceId)
     );
 
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return { success: true };
     }
 
     try {
       const client = token ? getUserClient(token) : getAdminClient();
-      await client
+      const { error } = await client
         .from('saved_resources')
         .delete()
         .eq('user_id', userId)
         .or(`id.eq.${resourceId},url.eq.${resourceId}`);
+      if (error && isSupabaseNetworkError(error)) markSupabaseUnreachable();
     } catch (e: any) {
+      if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
       logger.warn('Failed removing bookmark from Supabase:', e.message);
     }
 

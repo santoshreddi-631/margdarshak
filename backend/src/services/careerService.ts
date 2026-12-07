@@ -1,4 +1,12 @@
-import { getAdminClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
+import { MASTER_CATEGORIES, MASTER_SKILLS, LEGACY_CAREER_SKILL_NAME_MAP } from '../data/masterCatalog';
+import { CAREERS_DATA } from '../data/careersData';
+import { EXPANDED_LEARNING_RESOURCES } from '../data/expandedCatalogData';
 import { CareerCategory, LanguageCode } from '../types';
 import { NotFoundError } from '../utils/appError';
 import { logger } from '../utils/logger';
@@ -19,28 +27,39 @@ export class CareerService {
    * Get all career categories with localized names
    */
   async getCategories(lang: LanguageCode = 'en'): Promise<CareerCategory[]> {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return this.getMockCategories(lang);
     }
 
-    const client = getAdminClient();
-    const { data, error } = await client
-      .from('career_categories')
-      .select('*')
-      .order('display_order', { ascending: true });
+    try {
+      const client = getAdminClient();
+      const { data, error } = await client
+        .from('career_categories')
+        .select('*')
+        .order('display_order', { ascending: true });
 
-    if (error) {
-      logger.error('Error fetching career categories:', error);
-      throw error;
+      if (error) {
+        if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+        logger.warn('Career categories DB unavailable, using full fallback catalog:', error.message);
+        return this.getMockCategories(lang);
+      }
+
+      if (!data || data.length === 0) {
+        return this.getMockCategories(lang);
+      }
+
+      return data.map((c: any) => ({
+        id: c.id,
+        code: c.code,
+        name: (lang === 'hi' && c.name_hi) || (lang === 'te' && c.name_te) || c.name,
+        icon_name: c.icon_name,
+        display_order: c.display_order,
+      }));
+    } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+      logger.warn('Error fetching career categories, using fallback catalog:', err.message);
+      return this.getMockCategories(lang);
     }
-
-    return (data || []).map((c: any) => ({
-      id: c.id,
-      code: c.code,
-      name: (lang === 'hi' && c.name_hi) || (lang === 'te' && c.name_te) || c.name,
-      icon_name: c.icon_name,
-      display_order: c.display_order,
-    }));
   }
 
   /**
@@ -52,28 +71,30 @@ export class CareerService {
     const limit = params.limit || 100;
     const offset = (page - 1) * limit;
 
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return this.getMockCareers(params);
     }
 
-    const client = getAdminClient();
+    try {
+      const client = getAdminClient();
 
-    let resolvedCategoryId = params.category_id;
-    if (!resolvedCategoryId && params.category_code && params.category_code !== 'All' && params.category_code !== 'all') {
-      const { data: catRow } = await client
-        .from('career_categories')
-        .select('id')
-        .eq('code', params.category_code)
-        .maybeSingle();
-      if (catRow?.id) {
-        resolvedCategoryId = catRow.id;
-      } else {
-        return {
-          careers: [],
-          meta: { page, limit, total: 0, total_pages: 0 },
-        };
+      let resolvedCategoryId = params.category_id;
+      if (!resolvedCategoryId && params.category_code && params.category_code !== 'All' && params.category_code !== 'all') {
+        const { data: catRow, error: catErr } = await client
+          .from('career_categories')
+          .select('id')
+          .eq('code', params.category_code)
+          .maybeSingle();
+        if (catErr) {
+          if (isSupabaseNetworkError(catErr)) markSupabaseUnreachable();
+          return this.getMockCareers(params);
+        }
+        if (catRow?.id) {
+          resolvedCategoryId = catRow.id;
+        } else {
+          return this.getMockCareers(params);
+        }
       }
-    }
 
     let query = client
       .from('careers')
@@ -146,8 +167,9 @@ export class CareerService {
     const { data, count, error } = await query;
 
     if (error) {
-      logger.error('Error querying careers:', error);
-      throw error;
+      if (isSupabaseNetworkError(error)) markSupabaseUnreachable();
+      logger.warn('Careers DB query failed, using fallback catalog:', error.message);
+      return this.getMockCareers(params);
     }
 
     const mappedCareers = (data || []).map((row: any) => {
@@ -219,70 +241,77 @@ export class CareerService {
         total_pages: Math.ceil((count || 0) / limit),
       },
     };
+    } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+      logger.warn('Unexpected error querying careers, using fallback catalog:', err.message);
+      return this.getMockCareers(params);
+    }
   }
 
   /**
    * Get single career by ID with translation, skills, and learning resources
    */
   async getCareerById(careerId: string, lang: LanguageCode = 'en') {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return this.getMockCareerById(careerId, lang);
     }
 
-    const client = getAdminClient();
+    try {
+      const client = getAdminClient();
 
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(careerId);
-    let careerQuery = client
-      .from('careers')
-      .select(`
-        id,
-        category_id,
-        slug,
-        title,
-        minimum_education,
-        estimated_salary_range,
-        training_duration,
-        growth_demand,
-        is_active,
-        verification_status,
-        source_url,
-        official_occupational_code,
-        last_verified_date,
-        created_at,
-        category:career_categories (
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(careerId);
+      let careerQuery = client
+        .from('careers')
+        .select(`
           id,
-          code,
-          name,
-          name_hi,
-          name_te,
-          icon_name
-        ),
-        translations:career_translations (
-          language_code,
+          category_id,
+          slug,
           title,
-          description,
-          job_responsibilities,
-          pathway_summary
-        )
-      `);
+          minimum_education,
+          estimated_salary_range,
+          training_duration,
+          growth_demand,
+          is_active,
+          verification_status,
+          source_url,
+          official_occupational_code,
+          last_verified_date,
+          created_at,
+          category:career_categories (
+            id,
+            code,
+            name,
+            name_hi,
+            name_te,
+            icon_name
+          ),
+          translations:career_translations (
+            language_code,
+            title,
+            description,
+            job_responsibilities,
+            pathway_summary
+          )
+        `);
 
-    if (isUuid) {
-      careerQuery = careerQuery.eq('id', careerId);
-    } else if (careerId === 'c-1' || careerId === 'solar-technician') {
-      careerQuery = careerQuery.eq('id', 'a1000000-0000-0000-0000-000000000001');
-    } else if (careerId === 'c-2' || careerId === 'frontend-web-developer') {
-      careerQuery = careerQuery.eq('id', 'a1000000-0000-0000-0000-000000000006');
-    } else if (careerId === 'c-3') {
-      careerQuery = careerQuery.eq('id', 'a1000000-0000-0000-0000-000000000023');
-    } else {
-      careerQuery = careerQuery.eq('slug', careerId);
-    }
+      if (isUuid) {
+        careerQuery = careerQuery.eq('id', careerId);
+      } else if (careerId === 'c-1' || careerId === 'solar-technician') {
+        careerQuery = careerQuery.eq('id', 'a1000000-0000-0000-0000-000000000001');
+      } else if (careerId === 'c-2' || careerId === 'frontend-web-developer') {
+        careerQuery = careerQuery.eq('id', 'a1000000-0000-0000-0000-000000000006');
+      } else if (careerId === 'c-3') {
+        careerQuery = careerQuery.eq('id', 'a1000000-0000-0000-0000-000000000023');
+      } else {
+        careerQuery = careerQuery.eq('slug', careerId);
+      }
 
-    const { data: career, error } = await careerQuery.maybeSingle();
+      const { data: career, error } = await careerQuery.maybeSingle();
 
-    if (error || !career) {
-      throw new NotFoundError(`Career with ID ${careerId} not found`);
-    }
+      if (error || !career) {
+        if (error && isSupabaseNetworkError(error)) markSupabaseUnreachable();
+        return this.getMockCareerById(careerId, lang);
+      }
 
     const c: any = career;
 
@@ -382,113 +411,188 @@ export class CareerService {
       skills: formattedSkills,
       resources: formattedResources,
     };
+    } catch (err: any) {
+      if (err instanceof NotFoundError) throw err;
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
+      return this.getMockCareerById(careerId, lang);
+    }
   }
 
-  // --- Development Mock Data ---
+  // --- Full 44-Career Offline / Fallback Catalog ---
   private getMockCategories(lang: LanguageCode): CareerCategory[] {
-    return [
-      { id: 'cat-1', code: 'digital_tech', name: lang === 'te' ? 'డిజిటల్ & టెక్నాలజీ' : lang === 'hi' ? 'डिजिटल और प्रौद्योगिकी' : 'Digital & Technology', icon_name: 'Cpu', display_order: 1 },
-      { id: 'cat-2', code: 'trades_electrical', name: lang === 'te' ? 'ఎలక్ట్రికల్ & ఎనర్జీ' : lang === 'hi' ? 'इलेक्ट्रिकल और सौर ऊर्जा' : 'Electrical & Green Energy', icon_name: 'Zap', display_order: 2 },
-      { id: 'cat-3', code: 'agri_tech', name: lang === 'te' ? 'వ్యవసాయ సాంకేతికత' : lang === 'hi' ? 'कृषि और ग्रामीण प्रौद्योगिकी' : 'Agriculture & Rural Tech', icon_name: 'Sprout', display_order: 3 },
-      { id: 'cat-4', code: 'healthcare_support', name: lang === 'te' ? 'ఆరోగ్య సంరక్షణ' : lang === 'hi' ? 'स्वास्थ्य सेवा सहायता' : 'Healthcare & Allied Services', icon_name: 'HeartPulse', display_order: 4 },
-    ];
+    return MASTER_CATEGORIES.map((c) => ({
+      id: c.id,
+      code: c.code,
+      name: (lang === 'hi' && c.name_hi) || (lang === 'te' && c.name_te) || c.name,
+      icon_name: c.icon_name,
+      display_order: c.display_order,
+    }));
+  }
+
+  private resolveSeedSkills(c: any, lang: LanguageCode) {
+    return (c.skills || []).map((sk: any) => {
+      const mappedName = LEGACY_CAREER_SKILL_NAME_MAP[sk.skill_id];
+      const skillObj =
+        (mappedName && MASTER_SKILLS.find((m) => m.name.toLowerCase() === mappedName.toLowerCase())) ||
+        MASTER_SKILLS.find((m) => m.id === sk.skill_id);
+      return {
+        skill_id: sk.skill_id,
+        importance: sk.importance,
+        name:
+          (lang === 'hi' && skillObj?.name_hi) ||
+          (lang === 'te' && skillObj?.name_te) ||
+          skillObj?.name ||
+          mappedName ||
+          'Vocational Skill',
+        category: skillObj?.category || 'technical',
+        description: skillObj?.description || null,
+      };
+    });
   }
 
   private getMockCareers(params: GetCareersParams) {
     const lang = params.lang || 'en';
-    const mockList = [
-      {
-        id: 'c-1',
-        category_id: 'cat-2',
-        slug: 'solar-technician',
-        title: lang === 'te' ? 'సోలార్ పివి టెక్నీషియన్' : lang === 'hi' ? 'सोलर पीवी तकनीशियन' : 'Solar PV Technician',
-        minimum_education: '10th Pass / ITI Electrical',
-        estimated_salary_range: '₹18,000 - ₹32,000 / month',
-        training_duration: '3 - 6 Months',
-        growth_demand: 'high',
+    const page = params.page || 1;
+    const limit = params.limit || 100;
+    const dedupMap = new Map<string, any>();
+    for (const c of CAREERS_DATA) {
+      dedupMap.set(c.id, c);
+    }
+    let items = Array.from(dedupMap.values()).sort((a, b) => a.id.localeCompare(b.id));
+
+    if (params.category_id) {
+      items = items.filter((c) => c.category_id === params.category_id);
+    }
+    if (params.category_code && params.category_code !== 'All' && params.category_code !== 'all') {
+      const cat = MASTER_CATEGORIES.find((m) => m.code === params.category_code);
+      if (cat) items = items.filter((c) => c.category_id === cat.id);
+      else items = [];
+    }
+    if (params.growth) {
+      items = items.filter((c) => c.growth_demand === params.growth);
+    }
+    if (params.education) {
+      const eduQ = params.education.toLowerCase();
+      items = items.filter((c) => c.minimum_education.toLowerCase().includes(eduQ));
+    }
+    if (params.search) {
+      const q = params.search.toLowerCase();
+      items = items.filter((c) => {
+        const trans = c.translations?.[lang] || c.translations?.en;
+        return (
+          c.title.toLowerCase().includes(q) ||
+          c.slug.toLowerCase().includes(q) ||
+          (trans?.title || '').toLowerCase().includes(q) ||
+          (trans?.description || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    const total = items.length;
+    const offset = (page - 1) * limit;
+    const paged = items.slice(offset, offset + limit).map((row) => {
+      const cat = MASTER_CATEGORIES.find((m) => m.id === row.category_id);
+      const trans = row.translations?.[lang] || row.translations?.en || { title: row.title, description: '', job_responsibilities: '', pathway_summary: '' };
+      return {
+        id: row.id,
+        category_id: row.category_id,
+        slug: row.slug,
+        title: trans.title || row.title,
+        minimum_education: row.minimum_education,
+        estimated_salary_range: row.estimated_salary_range,
+        training_duration: row.training_duration,
+        growth_demand: row.growth_demand,
         is_active: true,
+        verification_status: row.verification_status,
+        source_url: row.source_url,
+        official_occupational_code: row.official_occupational_code,
+        last_verified_date: row.last_verified_date,
         created_at: new Date().toISOString(),
-        category: { id: 'cat-2', code: 'trades_electrical', name: 'Electrical & Green Energy', icon_name: 'Zap' },
+        category: cat
+          ? {
+              id: cat.id,
+              code: cat.code,
+              name: (lang === 'hi' && cat.name_hi) || (lang === 'te' && cat.name_te) || cat.name,
+              icon_name: cat.icon_name,
+            }
+          : undefined,
         translation: {
-          title: lang === 'te' ? 'సోలార్ పివి టెక్నీషియన్' : lang === 'hi' ? 'सोलर पीवी तकनीशियन' : 'Solar PV Technician',
-          description: 'Installs, tests and maintains rooftop and ground-mounted solar power systems in rural and semi-urban areas.',
+          title: trans.title || row.title,
+          description: trans.description || '',
+          job_responsibilities: trans.job_responsibilities || '',
+          pathway_summary: trans.pathway_summary || '',
         },
-      },
-      {
-        id: 'c-2',
-        category_id: 'cat-1',
-        slug: 'junior-web-developer',
-        title: lang === 'te' ? 'జూనియర్ వెబ్ డెవలపర్' : lang === 'hi' ? 'जूनियर वेब डेवलपर' : 'Junior Web Developer',
-        minimum_education: '12th Pass / Any Diploma / Graduate',
-        estimated_salary_range: '₹22,000 - ₹45,000 / month',
-        training_duration: '6 Months',
-        growth_demand: 'high',
-        is_active: true,
-        created_at: new Date().toISOString(),
-        category: { id: 'cat-1', code: 'digital_tech', name: 'Digital & Technology', icon_name: 'Cpu' },
-        translation: {
-          title: lang === 'te' ? 'జూనియర్ వెబ్ డెవలపర్' : lang === 'hi' ? 'जूनियर वेब डेवलपर' : 'Junior Web Developer',
-          description: 'Builds responsive websites, user interfaces and digital catalogs for businesses and e-governance.',
-        },
-      },
-      {
-        id: 'c-3',
-        category_id: 'cat-3',
-        slug: 'precision-agriculture-operator',
-        title: lang === 'te' ? 'వ్యవసాయ డ్రోన్ ఆపరేటర్' : lang === 'hi' ? 'कृषि ड्रोन ऑपरेटर' : 'Agricultural Drone Operator',
-        minimum_education: '10th Pass with Drone Pilot License',
-        estimated_salary_range: '₹25,000 - ₹50,000 / month',
-        training_duration: '3 Months',
-        growth_demand: 'emerging',
-        is_active: true,
-        created_at: new Date().toISOString(),
-        category: { id: 'cat-3', code: 'agri_tech', name: 'Agriculture & Rural Tech', icon_name: 'Sprout' },
-        translation: {
-          title: lang === 'te' ? 'వ్యవసాయ డ్రోన్ ఆపరేటర్' : lang === 'hi' ? 'कृषि ड्रोन ऑपरेटर' : 'Agricultural Drone Operator',
-          description: 'Pilots DGCA-certified drones for pesticide spraying, crop health monitoring and soil mapping.',
-        },
-      },
-    ];
+        skills: this.resolveSeedSkills(row, lang),
+      };
+    });
 
     return {
-      careers: mockList,
-      meta: { page: 1, limit: 20, total: mockList.length, total_pages: 1 },
+      careers: paged,
+      meta: {
+        page,
+        limit,
+        total,
+        total_pages: Math.max(1, Math.ceil(total / limit)),
+      },
     };
   }
 
   private getMockCareerById(careerId: string, lang: LanguageCode) {
+    const aliasMap: Record<string, string> = {
+      'c-1': 'a1000000-0000-0000-0000-000000000001',
+      'solar-technician': 'a1000000-0000-0000-0000-000000000001',
+      'c-2': 'a1000000-0000-0000-0000-000000000006',
+      'frontend-web-developer': 'a1000000-0000-0000-0000-000000000006',
+      'c-3': 'a1000000-0000-0000-0000-000000000023',
+    };
+    const resolved = aliasMap[careerId] || careerId;
+    const found = CAREERS_DATA.find(
+      (c) => c.id === resolved || c.slug.toLowerCase() === resolved.toLowerCase()
+    );
+    if (!found) {
+      throw new NotFoundError(`Career with ID ${careerId} not found`);
+    }
+    const cat = MASTER_CATEGORIES.find((m) => m.id === found.category_id);
+    const trans = found.translations?.[lang] || found.translations?.en || { title: found.title, description: '', job_responsibilities: '', pathway_summary: '' };
+    const resources = EXPANDED_LEARNING_RESOURCES.filter((r: any) => r.career_id === found.id).map((r: any) => ({
+      id: r.id,
+      title: (lang === 'hi' && r.title_hi) || (lang === 'te' && r.title_te) || r.title,
+      resource_type: r.resource_type,
+      provider_name: r.provider_name,
+      url: r.url,
+      is_free: r.is_free,
+      language: lang,
+    }));
+
     return {
-      id: careerId,
-      slug: 'solar-technician',
-      title: lang === 'te' ? 'సోలార్ పివి టెక్నీషియన్' : lang === 'hi' ? 'सोलर पीवी तकनीशियन' : 'Solar PV Technician',
-      minimum_education: '10th Pass / ITI Electrical',
-      estimated_salary_range: '₹18,000 - ₹32,000 / month',
-      training_duration: '3 - 6 Months',
-      growth_demand: 'high',
-      category: { id: 'cat-2', code: 'trades_electrical', name: 'Electrical & Green Energy', icon_name: 'Zap' },
+      id: found.id,
+      slug: found.slug,
+      title: trans.title || found.title,
+      minimum_education: found.minimum_education,
+      estimated_salary_range: found.estimated_salary_range,
+      training_duration: found.training_duration,
+      growth_demand: found.growth_demand,
+      verification_status: found.verification_status,
+      source_url: found.source_url,
+      official_occupational_code: found.official_occupational_code,
+      last_verified_date: found.last_verified_date,
+      category: cat
+        ? {
+            id: cat.id,
+            code: cat.code,
+            name: (lang === 'hi' && cat.name_hi) || (lang === 'te' && cat.name_te) || cat.name,
+            icon_name: cat.icon_name,
+          }
+        : undefined,
       translation: {
         language_code: lang,
-        title: lang === 'te' ? 'సోలార్ పివి టెక్నీషియన్' : lang === 'hi' ? 'सोलर पीवी तकनीशियन' : 'Solar PV Technician',
-        description: 'Installs, tests and maintains rooftop and ground-mounted solar power systems in rural and semi-urban areas.',
-        job_responsibilities: 'Mounting solar panels, connecting charge controllers and inverters, battery bank wiring, safety earthing and maintenance.',
-        pathway_summary: 'Start with 3-month PMKVY Suryamitra course -> Apprentice with local installer -> Independent solar installer.',
+        title: trans.title || found.title,
+        description: trans.description || '',
+        job_responsibilities: trans.job_responsibilities || '',
+        pathway_summary: trans.pathway_summary || '',
       },
-      skills: [
-        { skill_id: 'sk-4', importance: 'required', name: 'Solar Installation', category: 'trade', description: null },
-        { skill_id: 'sk-2', importance: 'required', name: 'Electrical Wiring', category: 'trade', description: null },
-        { skill_id: 'sk-3', importance: 'recommended', name: 'Problem Solving', category: 'soft', description: null },
-      ],
-      resources: [
-        {
-          id: 'res-1',
-          title: 'Suryamitra Solar Training Handbook (NISE)',
-          resource_type: 'pdf_guide',
-          provider_name: 'National Institute of Solar Energy',
-          url: 'https://nise.res.in',
-          is_free: true,
-          language: 'en',
-        },
-      ],
+      skills: this.resolveSeedSkills(found, lang),
+      resources,
     };
   }
 }

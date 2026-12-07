@@ -22,7 +22,8 @@ export class RoadmapController {
       const roadmap = await roadmapService.getRoadmapByCareer(
         req.params.careerId,
         req.user?.id,
-        query.lang
+        query.lang,
+        req.token
       );
       return sendSuccess(res, roadmap, 'Roadmap retrieved successfully');
     } catch (err) {

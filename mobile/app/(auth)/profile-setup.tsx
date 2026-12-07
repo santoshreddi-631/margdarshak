@@ -21,6 +21,7 @@ import { ControlledInput } from '@/components/form/ControlledInput';
 import { ControlledSelect, type SelectOption } from '@/components/form/ControlledSelect';
 import { useAuth } from '@/context/AuthContext';
 import { upsertUserProfile } from '@/services/api';
+import { saveStudentProfile } from '@/services/assessmentStorage';
 
 const AGE_RANGES: SelectOption[] = [
   { label: '15 - 18 Years', value: '15-18', sublabel: 'School / Early Vocational Age' },
@@ -64,7 +65,7 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function ProfileSetupScreen() {
   const router = useRouter();
-  const { user, profile, updateProfile, completeOnboarding } = useAuth();
+  const { user, profile, language, updateProfile, completeOnboarding } = useAuth();
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -92,12 +93,30 @@ export default function ProfileSetupScreen() {
           state: values.state,
           district: values.district,
           current_education_level: values.educationLevel,
-          preferred_language: 'en',
+          preferred_language: language || 'en',
           willingness_to_relocate: 'within_district',
         });
       } catch (_apiErr) {
         // Offline resilience: continues even if remote backend is temporarily unavailable
       }
+
+      await saveStudentProfile({
+        id: user?.id,
+        name: values.name,
+        preferredLanguage: language || 'en',
+        currentEducationLevel: values.educationLevel,
+        educationalStream: 'general',
+        courseOrSpecialization: '',
+        graduationYear: '',
+        interests: [],
+        preferredCareerFields: [],
+        preferredLearningMethod: 'practical_hands_on',
+        state: values.state,
+        district: values.district,
+        willingnessToRelocate: 'within_district',
+        technicalSkills: [],
+        nonTechnicalSkills: [],
+      });
 
       await updateProfile({
         name: values.name,

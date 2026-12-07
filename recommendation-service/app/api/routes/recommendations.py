@@ -18,7 +18,7 @@ def verify_internal_auth(x_internal_api_key: Optional[str] = Header(None)):
 @router.post("/recommend", response_model=RecommendationResponse, tags=["Recommendations"])
 def get_career_recommendations(
     payload: StudentInput,
-    limit: int = Query(default=5, ge=1, le=20),
+    limit: int = Query(default=12, ge=1, le=50),
     filter_ineligible: Optional[bool] = Query(default=None),
     _auth: bool = Query(default=True)
 ):

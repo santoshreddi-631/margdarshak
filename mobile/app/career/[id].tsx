@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -31,6 +31,7 @@ import { Header } from '@/components/ui/Header';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useAuth } from '@/context/AuthContext';
 import {
   fetchCareerDetails,
@@ -52,32 +53,36 @@ export default function CareerDetailsScreen() {
   const [career, setCareer] = useState<ApiCareer | null>(null);
   const [roadmap, setRoadmap] = useState<ApiRoadmap | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [bookmarkedUrls, setBookmarkedUrls] = useState<string[]>([]);
   const [savingAction, setSavingAction] = useState(false);
 
-  useEffect(() => {
-    async function loadData() {
-      if (!id) return;
-      setLoading(true);
-      try {
-        const [details, roadmapData, savedIds, bookmarked] = await Promise.all([
-          fetchCareerDetails(id, language),
-          fetchCareerRoadmap(id, language).catch(() => null),
-          fetchSavedCareers(language),
-          fetchBookmarkedResources(),
-        ]);
-        setCareer(details);
-        setRoadmap(roadmapData);
-        setIsSaved(savedIds.includes(id) || (details ? savedIds.includes(details.id) : false));
-        setBookmarkedUrls(bookmarked);
-      } catch (_e) {
-      } finally {
-        setLoading(false);
-      }
+  const loadData = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [details, roadmapData, savedIds, bookmarked] = await Promise.all([
+        fetchCareerDetails(id, language),
+        fetchCareerRoadmap(id, language).catch(() => null),
+        fetchSavedCareers(language),
+        fetchBookmarkedResources(),
+      ]);
+      setCareer(details);
+      setRoadmap(roadmapData);
+      setIsSaved(savedIds.includes(id) || (details ? savedIds.includes(details.id) : false));
+      setBookmarkedUrls(bookmarked);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Unable to load career details.');
+    } finally {
+      setLoading(false);
     }
-    loadData();
   }, [id, language]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const handleToggleSave = async () => {
     if (!career || savingAction) return;
@@ -126,11 +131,15 @@ export default function CareerDetailsScreen() {
   if (!career) {
     return (
       <View style={styles.screen}>
-        <Header title="Career Not Found" showBack onBack={() => router.back()} />
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>The requested career profile could not be located.</Text>
-          <Button label="Back to Explore" onPress={() => router.back()} />
-        </View>
+        <Header title={loadError ? 'Error Loading Career' : 'Career Not Found'} showBack onBack={() => router.back()} />
+        {loadError ? (
+          <ErrorState title="Could Not Load Career" message={loadError} onRetry={() => void loadData()} />
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>The requested career profile could not be located.</Text>
+            <Button label="Back to Explore" onPress={() => router.back()} />
+          </View>
+        )}
       </View>
     );
   }

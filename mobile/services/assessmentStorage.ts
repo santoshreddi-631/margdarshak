@@ -5,11 +5,21 @@ import type {
   StudentProfile,
 } from '@/models/assessment';
 
-const STORAGE_KEYS = {
+export const ASSESSMENT_STORAGE_KEYS = {
   ASSESSMENT_DRAFT: '@margdarshak_assessment_draft',
   ASSESSMENT_COMPLETED: '@margdarshak_assessment_completed',
   STUDENT_PROFILE_FULL: '@margdarshak_student_profile_full',
+  ACTIVE_CAREER_ID: '@margdarshak_active_career_id',
+  LATEST_RECOMMENDATIONS: '@margdarshak_latest_recommendations',
+  CACHED_RECOMMENDATIONS: '@margdarshak_cached_recommendations',
+  CACHED_PROFILE: '@margdarshak_cached_profile',
+  USER_PROGRESS: '@margdarshak_user_progress',
+  SAVED_CAREERS: '@margdarshak_saved_careers',
+  SAVED_RESOURCES: '@margdarshak_saved_resources',
+  OFFLINE_RESPONSES: '@margdarshak_offline_responses',
 };
+
+const STORAGE_KEYS = ASSESSMENT_STORAGE_KEYS;
 
 /**
  * Saves in-progress assessment draft so the student can resume later
@@ -103,9 +113,36 @@ export async function clearAssessment(): Promise<void> {
     await Promise.all([
       AsyncStorage.removeItem(STORAGE_KEYS.ASSESSMENT_DRAFT),
       AsyncStorage.removeItem(STORAGE_KEYS.ASSESSMENT_COMPLETED),
+      AsyncStorage.removeItem(STORAGE_KEYS.ACTIVE_CAREER_ID),
+      AsyncStorage.removeItem(STORAGE_KEYS.LATEST_RECOMMENDATIONS),
+      AsyncStorage.removeItem(STORAGE_KEYS.CACHED_RECOMMENDATIONS),
+      AsyncStorage.removeItem(STORAGE_KEYS.OFFLINE_RESPONSES),
     ]);
   } catch (error) {
     console.error('Failed to clear assessment data', error);
+  }
+}
+
+/**
+ * Clears all active-session user caches when signing out or switching users
+ */
+export async function clearAllUserTransientStorage(): Promise<void> {
+  try {
+    await Promise.all([
+      AsyncStorage.removeItem(STORAGE_KEYS.ASSESSMENT_DRAFT),
+      AsyncStorage.removeItem(STORAGE_KEYS.ASSESSMENT_COMPLETED),
+      AsyncStorage.removeItem(STORAGE_KEYS.STUDENT_PROFILE_FULL),
+      AsyncStorage.removeItem(STORAGE_KEYS.ACTIVE_CAREER_ID),
+      AsyncStorage.removeItem(STORAGE_KEYS.LATEST_RECOMMENDATIONS),
+      AsyncStorage.removeItem(STORAGE_KEYS.CACHED_RECOMMENDATIONS),
+      AsyncStorage.removeItem(STORAGE_KEYS.CACHED_PROFILE),
+      AsyncStorage.removeItem(STORAGE_KEYS.USER_PROGRESS),
+      AsyncStorage.removeItem(STORAGE_KEYS.SAVED_CAREERS),
+      AsyncStorage.removeItem(STORAGE_KEYS.SAVED_RESOURCES),
+      AsyncStorage.removeItem(STORAGE_KEYS.OFFLINE_RESPONSES),
+    ]);
+  } catch (error) {
+    console.error('Failed to clear user transient storage', error);
   }
 }
 
@@ -171,8 +208,8 @@ export function formatForRecommendationService(
     },
     certifications: assessment.education.additionalCertifications || [],
     location: {
-      state: profile?.state || 'Madhya Pradesh',
-      district: profile?.district || 'Sehore',
+      state: profile?.state || '',
+      district: profile?.district || '',
     },
   };
 }

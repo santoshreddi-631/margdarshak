@@ -1,15 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
   Pressable,
   Linking,
   ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   CheckCircle,
@@ -21,6 +23,9 @@ import {
   BookOpen,
   ArrowRight,
   RotateCcw,
+  Search,
+  LayoutGrid,
+  AlertCircle,
 } from 'lucide-react-native';
 import { Colors, Spacing, Typography, BorderRadius, Shadows } from '@/constants/theme';
 import { Header } from '@/components/ui/Header';
@@ -28,15 +33,21 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@/context/AuthContext';
+import { getCompletedAssessment } from '@/services/assessmentStorage';
 import {
   fetchCareerRoadmap,
   updateStepProgress,
   fetchCareers,
+  fetchRecommendations,
+  resetAssessmentApi,
+  getLastApiStatus,
   type ApiRoadmap,
   type ApiRoadmapStep,
   type ApiCareer,
+  type ApiRecommendation,
 } from '@/services/api';
 
 export default function RoadmapScreen() {
@@ -48,61 +59,116 @@ export default function RoadmapScreen() {
   const isDesktop = width >= 768;
 
   const [availableCareers, setAvailableCareers] = useState<ApiCareer[]>([]);
+  const [recommendedList, setRecommendedList] = useState<ApiRecommendation[]>([]);
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(false);
   const [selectedCareerId, setSelectedCareerId] = useState<string | null>(params.careerId || null);
+  const [showAllDirectory, setShowAllDirectory] = useState<boolean>(!params.careerId);
+  const [directoryTab, setDirectoryTab] = useState<'recommended' | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [roadmap, setRoadmap] = useState<ApiRoadmap | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [updatingStepId, setUpdatingStepId] = useState<string | null>(null);
+  const [resetModalVisible, setResetModalVisible] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
-  // Sync param changes to state or retrieve stored active career
-  useEffect(() => {
-    async function resolveActiveCareer() {
+  const loadDirectoryAndState = useCallback(async () => {
+    try {
+      const [completed, careerList, recs] = await Promise.all([
+        getCompletedAssessment(),
+        fetchCareers(language),
+        fetchRecommendations(language).catch(() => []),
+      ]);
+      setHasCompletedAssessment(Boolean(completed));
+      setAvailableCareers(careerList || []);
+
+      let resolvedRecs = recs || [];
+      if (resolvedRecs.length === 0) {
+        const latestRaw = await AsyncStorage.getItem('@margdarshak_latest_recommendations');
+        if (latestRaw) {
+          try {
+            resolvedRecs = JSON.parse(latestRaw);
+          } catch {}
+        }
+      }
+      setRecommendedList(completed ? resolvedRecs : []);
+
       if (params.careerId) {
         setSelectedCareerId(params.careerId);
-        return;
-      }
-      try {
+        setShowAllDirectory(false);
+      } else {
         const storedCareerId = await AsyncStorage.getItem('@margdarshak_active_career_id');
-        if (storedCareerId) {
+        if (storedCareerId && completed) {
           setSelectedCareerId(storedCareerId);
         } else {
+          setSelectedCareerId(null);
+          setShowAllDirectory(true);
           setLoading(false);
         }
-      } catch (_e) {
-        setLoading(false);
       }
-    }
-    resolveActiveCareer();
-  }, [params.careerId]);
 
-  // Load available careers for switching
-  useEffect(() => {
-    async function loadCareersList() {
-      try {
-        const list = await fetchCareers(language);
-        setAvailableCareers(list);
-      } catch (_e) {}
+      if (completed && resolvedRecs.length > 0 && !params.careerId) {
+        setDirectoryTab('recommended');
+      }
+    } catch (err: any) {
+      setLoadError(err?.message || 'Unable to load career roadmaps directory.');
+      setLoading(false);
     }
-    loadCareersList();
-  }, [language]);
+  }, [language, params.careerId]);
 
-  // Load roadmap for the selected career
-  useEffect(() => {
-    async function loadRoadmapData() {
-      if (!selectedCareerId) {
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      try {
-        const data = await fetchCareerRoadmap(selectedCareerId, language);
-        setRoadmap(data);
-      } catch (_e) {
-      } finally {
-        setLoading(false);
-      }
+  useFocusEffect(
+    useCallback(() => {
+      void loadDirectoryAndState();
+    }, [loadDirectoryAndState])
+  );
+
+  const loadRoadmapData = useCallback(async () => {
+    if (!selectedCareerId) {
+      setLoading(false);
+      return;
     }
-    loadRoadmapData();
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const data = await fetchCareerRoadmap(selectedCareerId, language);
+      setRoadmap(data);
+      const status = getLastApiStatus();
+      setFallbackNotice(status.usingFallback ? status.reason : null);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Failed to load roadmap stages.');
+    } finally {
+      setLoading(false);
+    }
   }, [selectedCareerId, language]);
+
+  useEffect(() => {
+    void loadRoadmapData();
+  }, [loadRoadmapData]);
+
+  const handleSelectCareer = async (careerId: string) => {
+    setSelectedCareerId(careerId);
+    setShowAllDirectory(false);
+    try {
+      await AsyncStorage.setItem('@margdarshak_active_career_id', careerId);
+    } catch {}
+  };
+
+  const handleConfirmReset = async () => {
+    setIsResetting(true);
+    try {
+      await resetAssessmentApi();
+      setHasCompletedAssessment(false);
+      setRecommendedList([]);
+      setSelectedCareerId(null);
+      setRoadmap(null);
+      setShowAllDirectory(true);
+      setDirectoryTab('all');
+      setResetModalVisible(false);
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
   // Toggle step completion status
   const handleToggleStep = async (step: ApiRoadmapStep) => {
@@ -158,11 +224,46 @@ export default function RoadmapScreen() {
     (s) => (s.user_progress?.status || 'not_started') === 'in_progress'
   ) || steps.find((s) => (s.user_progress?.status || 'not_started') === 'not_started');
 
+  const q = searchQuery.trim().toLowerCase();
+  const filteredCareers = availableCareers.filter((c) => {
+    if (!q) return true;
+    return (
+      (c.title || '').toLowerCase().includes(q) ||
+      (c.category?.name || '').toLowerCase().includes(q) ||
+      (c.minimum_education || '').toLowerCase().includes(q)
+    );
+  });
+
   return (
     <View style={styles.screen}>
       <Header
         title={t('navigation.roadmap')}
-        subtitle="Step-by-step career milestones & training"
+        subtitle={`${availableCareers.length} Career Roadmaps Available`}
+        rightAction={
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable
+              onPress={() => setShowAllDirectory((prev) => !prev)}
+              style={styles.headerActionPill}
+              accessibilityRole="button"
+              accessibilityLabel="Browse All Roadmaps"
+            >
+              <LayoutGrid size={14} color={Colors.primaryDark} />
+              <Text style={styles.headerActionPillText}>
+                {showAllDirectory && selectedCareerId ? 'Active' : `All (${availableCareers.length})`}
+              </Text>
+            </Pressable>
+            {hasCompletedAssessment && (
+              <Pressable
+                onPress={() => setResetModalVisible(true)}
+                style={[styles.headerActionPill, { borderColor: Colors.danger }]}
+                accessibilityRole="button"
+                accessibilityLabel="Reset Assessment"
+              >
+                <RotateCcw size={14} color={Colors.danger} />
+              </Pressable>
+            )}
+          </View>
+        }
       />
 
       <ScrollView
@@ -172,21 +273,38 @@ export default function RoadmapScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Horizontal Career Switcher Carousel (Image 1 & 2 date picker style) */}
-        {availableCareers.length > 0 ? (
+        {fallbackNotice && (
+          <Card variant="outlined" padding="sm" style={{ marginBottom: Spacing.sm, borderColor: Colors.warning }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: Typography.fontSizes.caption, color: Colors.textSecondary }}>
+                {fallbackNotice}
+              </Text>
+              <Pressable onPress={() => void loadRoadmapData()}>
+                <Text style={{ fontSize: Typography.fontSizes.caption, fontWeight: Typography.fontWeights.bold, color: Colors.primaryDark }}>
+                  Retry
+                </Text>
+              </Pressable>
+            </View>
+          </Card>
+        )}
+
+        {/* Horizontal Career Switcher Carousel (shows recommended first, then full catalog) */}
+        {availableCareers.length > 0 && !showAllDirectory ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.careerSwitchScroll}
           >
-            {availableCareers.map((c) => {
-              const isSelected = c.id === selectedCareerId;
+            {recommendedList.map((rec) => {
+              const cid = rec.career_id || rec.career?.id || '';
+              const isSelected = cid === selectedCareerId;
               return (
                 <Pressable
-                  key={c.id}
-                  onPress={() => setSelectedCareerId(c.id)}
+                  key={`rec-pill-${cid}`}
+                  onPress={() => void handleSelectCareer(cid)}
                   style={({ pressed }) => [
                     styles.careerPill,
+                    styles.careerPillRecommended,
                     isSelected && styles.careerPillActive,
                     pressed && { opacity: 0.85 },
                   ]}
@@ -197,58 +315,180 @@ export default function RoadmapScreen() {
                       isSelected && styles.careerPillTextActive,
                     ]}
                   >
-                    {c.title}
+                    {`${rec.career?.title || 'Recommended'} (${Math.round(rec.match_score)}%)`}
                   </Text>
                 </Pressable>
               );
             })}
+            {availableCareers
+              .filter((c) => !recommendedList.some((r) => r.career_id === c.id))
+              .map((c) => {
+                const isSelected = c.id === selectedCareerId;
+                return (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => void handleSelectCareer(c.id)}
+                    style={({ pressed }) => [
+                      styles.careerPill,
+                      isSelected && styles.careerPillActive,
+                      pressed && { opacity: 0.85 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.careerPillText,
+                        isSelected && styles.careerPillTextActive,
+                      ]}
+                    >
+                      {c.title}
+                    </Text>
+                  </Pressable>
+                );
+              })}
           </ScrollView>
         ) : null}
 
-        {!selectedCareerId ? (
-          <Card variant="elevated" style={styles.starterCard}>
-            <View style={styles.starterIconCircle}>
-              <Sparkles size={32} color={Colors.primary} />
-            </View>
-            <Text style={styles.starterTitle}>No Career Pathway Selected Yet</Text>
-            <Text style={styles.starterSubtitle}>
-              Complete our 5-minute vocational assessment so our AI engine can build your personalized milestone learning roadmap, or pick any pathway below to explore.
-            </Text>
-            <Button
-              title="Take 5-Min Career Assessment"
-              variant="primary"
-              size="lg"
-              fullWidth
-              rightIcon={<ArrowRight size={18} color="#FFFFFF" />}
-              onPress={() => router.push('/assessment')}
-              style={{ marginTop: Spacing.md }}
-            />
-
-            <View style={styles.orDividerRow}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>OR EXPLORE A PATHWAY DIRECTLY</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            <View style={styles.quickCareerList}>
-              {availableCareers.slice(0, 6).map((c) => (
-                <Pressable
-                  key={c.id}
-                  style={({ pressed }) => [
-                    styles.quickCareerCard,
-                    pressed && { opacity: 0.8 },
-                  ]}
-                  onPress={() => setSelectedCareerId(c.id)}
-                >
-                  <View style={styles.quickCareerContent}>
-                    <Text style={styles.quickCareerTitle}>{c.title}</Text>
-                    <Text style={styles.quickCareerEdu}>{c.minimum_education}</Text>
+        {loadError && !roadmap && !showAllDirectory ? (
+          <ErrorState
+            title="Could Not Load Roadmap"
+            message={loadError}
+            onRetry={() => void loadRoadmapData()}
+          />
+        ) : !selectedCareerId || showAllDirectory ? (
+          <View style={{ gap: Spacing.md }}>
+            {!hasCompletedAssessment ? (
+              <Card variant="elevated" style={styles.starterCard}>
+                <View style={styles.starterIconCircle}>
+                  <Sparkles size={28} color={Colors.primary} />
+                </View>
+                <Text style={styles.starterTitle}>Discover Your Personalized Roadmap</Text>
+                <Text style={styles.starterSubtitle}>
+                  Take our 5-minute AI career assessment to rank your best-fit pathways, or choose from any of our {availableCareers.length} verified career roadmaps below.
+                </Text>
+                <Button
+                  title="Take Career Assessment"
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                  rightIcon={<ArrowRight size={16} color="#FFFFFF" />}
+                  onPress={() => router.push('/assessment')}
+                />
+              </Card>
+            ) : (
+              <Card variant="mint" padding="md">
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontWeight: Typography.fontWeights.bold, color: Colors.dark, fontSize: Typography.fontSizes.body }}>
+                      {`Assessment Matched ${recommendedList.length} Roadmaps`}
+                    </Text>
+                    <Text style={{ color: '#1E293B', fontSize: Typography.fontSizes.caption, marginTop: 2 }}>
+                      Switch between your recommended matches or browse all {availableCareers.length} pathways below.
+                    </Text>
                   </View>
-                  <ArrowRight size={16} color={Colors.primary} />
+                  <Button
+                    title="Reset"
+                    size="sm"
+                    variant="outline"
+                    onPress={() => setResetModalVisible(true)}
+                  />
+                </View>
+              </Card>
+            )}
+
+            {/* Toggle tabs for Recommended vs All Roadmaps */}
+            {recommendedList.length > 0 && (
+              <View style={styles.dirTabsRow}>
+                <Pressable
+                  onPress={() => setDirectoryTab('recommended')}
+                  style={[styles.dirTabBtn, directoryTab === 'recommended' && styles.dirTabBtnActive]}
+                >
+                  <Text style={[styles.dirTabText, directoryTab === 'recommended' && styles.dirTabTextActive]}>
+                    {`Recommended (${recommendedList.length})`}
+                  </Text>
                 </Pressable>
-              ))}
-            </View>
-          </Card>
+                <Pressable
+                  onPress={() => setDirectoryTab('all')}
+                  style={[styles.dirTabBtn, directoryTab === 'all' && styles.dirTabBtnActive]}
+                >
+                  <Text style={[styles.dirTabText, directoryTab === 'all' && styles.dirTabTextActive]}>
+                    {`All Roadmaps (${availableCareers.length})`}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+
+            {/* Search bar when browsing All Roadmaps */}
+            {directoryTab === 'all' && (
+              <View style={styles.searchBarRow}>
+                <Search size={16} color={Colors.textSecondary} />
+                <TextInput
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder={`Search all ${availableCareers.length} career roadmaps...`}
+                  placeholderTextColor={Colors.textMuted}
+                  style={styles.searchInput}
+                />
+              </View>
+            )}
+
+            {directoryTab === 'recommended' && recommendedList.length > 0 ? (
+              <View style={styles.quickCareerList}>
+                {recommendedList.map((rec, idx) => {
+                  const cid = rec.career_id || rec.career?.id || '';
+                  return (
+                    <Pressable
+                      key={`rec-dir-${cid}-${idx}`}
+                      style={({ pressed }) => [styles.quickCareerCard, pressed && { opacity: 0.85 }]}
+                      onPress={() => void handleSelectCareer(cid)}
+                    >
+                      <View style={styles.quickCareerContent}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                          <Badge label={`${Math.round(rec.match_score)}% Match`} variant="primary" />
+                          <Text style={styles.quickCareerEdu}>{rec.career?.category?.name || 'Recommended'}</Text>
+                        </View>
+                        <Text style={styles.quickCareerTitle}>
+                          {rec.career?.title || rec.career?.translation?.title || 'Career Roadmap'}
+                        </Text>
+                        <Text style={styles.quickCareerEdu} numberOfLines={1}>
+                          {rec.match_reasons?.[0] || rec.career?.minimum_education}
+                        </Text>
+                      </View>
+                      <ArrowRight size={16} color={Colors.primary} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : (
+              <View style={styles.quickCareerList}>
+                {filteredCareers.map((c) => {
+                  const recMatch = recommendedList.find((r) => r.career_id === c.id);
+                  return (
+                    <Pressable
+                      key={c.id}
+                      style={({ pressed }) => [
+                        styles.quickCareerCard,
+                        pressed && { opacity: 0.8 },
+                      ]}
+                      onPress={() => void handleSelectCareer(c.id)}
+                    >
+                      <View style={styles.quickCareerContent}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <Text style={styles.quickCareerTitle}>{c.title}</Text>
+                          {recMatch ? (
+                            <Badge label={`${Math.round(recMatch.match_score)}% Fit`} variant="done" />
+                          ) : null}
+                        </View>
+                        <Text style={styles.quickCareerEdu}>
+                          {`${c.category?.name || 'Career'} • ${c.minimum_education} • ${c.training_duration}`}
+                        </Text>
+                      </View>
+                      <ArrowRight size={16} color={Colors.primary} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </View>
         ) : loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Colors.primary} />
@@ -541,6 +781,39 @@ export default function RoadmapScreen() {
           </>
         )}
       </ScrollView>
+
+      <Modal
+        visible={resetModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setResetModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Card variant="elevated" style={styles.modalBox}>
+            <Text style={styles.starterTitle}>Reset Assessment?</Text>
+            <Text style={styles.starterSubtitle}>
+              This clears your current assessment answers and personalized roadmap matches so you can retake the assessment anytime.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button
+                title="Cancel"
+                variant="outline"
+                size="sm"
+                onPress={() => setResetModalVisible(false)}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title={isResetting ? 'Resetting...' : 'Yes, Reset'}
+                variant="primary"
+                size="sm"
+                onPress={() => void handleConfirmReset()}
+                disabled={isResetting}
+                style={{ flex: 1, backgroundColor: Colors.danger }}
+              />
+            </View>
+          </Card>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -930,5 +1203,80 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.caption,
     color: Colors.textSecondary,
     marginTop: 2,
+  },
+  headerActionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  headerActionPillText: {
+    fontSize: Typography.fontSizes.caption,
+    fontWeight: Typography.fontWeights.bold,
+    color: Colors.primaryDark,
+  },
+  careerPillRecommended: {
+    borderColor: Colors.primary,
+    backgroundColor: Colors.primaryBg,
+  },
+  dirTabsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  dirTabBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: BorderRadius.lg,
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  dirTabBtnActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  dirTabText: {
+    fontSize: Typography.fontSizes.caption + 1,
+    fontWeight: Typography.fontWeights.semibold,
+    color: Colors.textSecondary,
+  },
+  dirTabTextActive: {
+    color: '#FFFFFF',
+    fontWeight: Typography.fontWeights.bold,
+  },
+  searchBarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.lg,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: Typography.fontSizes.body,
+    color: Colors.textPrimary,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.lg,
+  },
+  modalBox: {
+    width: '100%',
+    maxWidth: 420,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.xl,
   },
 });

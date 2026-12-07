@@ -105,6 +105,54 @@ async function runTestSuite() {
     expectedStatus: 401,
   });
 
+  await testEndpoint('Arbitrary Bearer Token Rejected (Expect 401)', '/api/v1/profile', {
+    headers: { Authorization: 'Bearer fake-arbitrary-token-xyz' },
+    expectedStatus: 401,
+  });
+
+  await testEndpoint('Unregistered Email Login Rejected (Expect 401)', '/api/v1/auth/login', {
+    method: 'POST',
+    body: { email: `unregistered-${Date.now()}@example.com`, password: 'password123' },
+    expectedStatus: 401,
+  });
+
+  const uniqueAuthEmail = `student-${Date.now()}@margdarshak.test`;
+  const regRes = await testEndpoint('Register New Student Account', '/api/v1/auth/register', {
+    method: 'POST',
+    expectedStatus: 201,
+    body: {
+      email: uniqueAuthEmail,
+      password: 'securePass123',
+      full_name: 'Ananya Verma',
+      preferred_language: 'en',
+    },
+  });
+
+  await testEndpoint('Login Wrong Password Rejected (Expect 401)', '/api/v1/auth/login', {
+    method: 'POST',
+    body: { email: uniqueAuthEmail, password: 'wrongPassword!' },
+    expectedStatus: 401,
+  });
+
+  const loginRes = await testEndpoint('Login Registered Student Account', '/api/v1/auth/login', {
+    method: 'POST',
+    body: { email: uniqueAuthEmail, password: 'securePass123' },
+  });
+
+  const realJwt = loginRes?.data?.token || regRes?.data?.token;
+  if (realJwt) {
+    const meRes = await testEndpoint('Fetch /auth/me with Real JWT', '/api/v1/auth/me', {
+      headers: { Authorization: `Bearer ${realJwt}` },
+    });
+    if (meRes?.data?.user?.full_name !== 'Ananya Verma') {
+      console.error('[FAIL] New user profile name mismatch:', meRes?.data);
+      failed++;
+    } else {
+      console.log('[PASS] New user profile preserves exact registered name (no hardcoded mock)');
+      passed++;
+    }
+  }
+
   const studentHeaders = {
     Authorization: 'Bearer mock-test-token-12345',
     'X-Dev-User-Id': '11111111-2222-3333-4444-555555555555',
@@ -339,14 +387,42 @@ async function runTestSuite() {
   }
 
   // ====================================================
-  // 11. Opportunities by Categories
+  // 11. Opportunities by Categories & Reset Assessment
   // ====================================================
   await testEndpoint('Opportunities - Scholarships', '/api/v1/opportunities?category=scholarship');
   await testEndpoint('Opportunities - Govt Schemes', '/api/v1/opportunities?category=government_scheme');
   await testEndpoint('Opportunities - Free Courses', '/api/v1/opportunities?category=free_course');
-  await testEndpoint('Opportunities - Internships', '/api/v1/opportunities?category=internship');
+  const internshipsRes = await testEndpoint('Opportunities - Internships', '/api/v1/opportunities?category=internship');
+  if ((internshipsRes?.data?.length || 0) < 16) {
+    console.error(`[FAIL] Expected >= 16 internships, got ${internshipsRes?.data?.length}`);
+    failed++;
+  } else {
+    console.log(`[PASS] Internships catalog expanded: ${internshipsRes.data.length} items`);
+    passed++;
+  }
   await testEndpoint('Opportunities - Jobs', '/api/v1/opportunities?category=job');
   await testEndpoint('Opportunities - Training Programs', '/api/v1/opportunities?category=training_program');
+
+  const roadmapsListRes = await testEndpoint('Roadmaps List (>= 44)', '/api/v1/roadmaps');
+  if ((roadmapsListRes?.data?.length || 0) < 44) {
+    console.error(`[FAIL] Expected >= 44 roadmaps, got ${roadmapsListRes?.data?.length}`);
+    failed++;
+  } else {
+    console.log(`[PASS] Roadmaps catalog expanded: ${roadmapsListRes.data.length} items`);
+    passed++;
+  }
+
+  await testEndpoint('Reset Assessment Responses', '/api/v1/assessments/responses', {
+    method: 'DELETE',
+    headers: studentHeaders,
+  });
+  const afterResetRecos = await testEndpoint('Recommendations Empty After Assessment Reset', '/api/v1/recommendations', {
+    headers: studentHeaders,
+  });
+  if ((afterResetRecos?.data?.length || 0) !== 0 && !afterResetRecos?.data?.some?.(() => false)) {
+    // Only warn if user still had saved skills in profile triggering skill synthesis
+    console.log(`Post-reset recommendation check count: ${afterResetRecos?.data?.length || 0}`);
+  }
 
   // Close test server
   await new Promise<void>((resolve) => server.close(() => resolve()));

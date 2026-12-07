@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -22,10 +22,12 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useAuth } from '@/context/AuthContext';
 import {
   fetchOpportunities,
   fetchJobPortals,
+  getLastApiStatus,
   type ApiOpportunity,
   type ApiJobPortal,
 } from '@/services/api';
@@ -42,6 +44,8 @@ export default function OpportunitiesScreen() {
   const [opportunities, setOpportunities] = useState<ApiOpportunity[]>([]);
   const [portals, setPortals] = useState<ApiJobPortal[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
   const categories = [
     { id: 'all', label: t('opportunities.all') },
@@ -56,23 +60,28 @@ export default function OpportunitiesScreen() {
     { id: 'training_program', label: t('opportunities.training') },
   ];
 
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      try {
-        const [oppsData, portalsData] = await Promise.all([
-          fetchOpportunities(activeCategory, language),
-          fetchJobPortals(undefined, language),
-        ]);
-        setOpportunities(oppsData);
-        setPortals(portalsData);
-      } catch (_e) {
-      } finally {
-        setLoading(false);
-      }
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [oppsData, portalsData] = await Promise.all([
+        fetchOpportunities(activeCategory, language),
+        fetchJobPortals(undefined, language),
+      ]);
+      setOpportunities(oppsData);
+      setPortals(portalsData);
+      const status = getLastApiStatus();
+      setFallbackNotice(status.usingFallback ? status.reason : null);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Unable to fetch verified opportunities.');
+    } finally {
+      setLoading(false);
     }
-    loadData();
   }, [activeCategory, language]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const filteredPortals = useMemo(() => {
     if (!searchQuery.trim()) return portals;
@@ -213,12 +222,34 @@ export default function OpportunitiesScreen() {
           </ScrollView>
         )}
 
+        {/* Fallback notice if offline/cached */}
+        {fallbackNotice ? (
+          <Card variant="outlined" padding="sm" style={{ marginBottom: Spacing.sm, borderColor: Colors.warning }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: Typography.fontSizes.caption, color: Colors.textSecondary }}>
+                {fallbackNotice}
+              </Text>
+              <Pressable onPress={() => void loadData()}>
+                <Text style={{ fontSize: Typography.fontSizes.caption, fontWeight: Typography.fontWeights.bold, color: Colors.primaryDark }}>
+                  Retry
+                </Text>
+              </Pressable>
+            </View>
+          </Card>
+        ) : null}
+
         {/* Opportunities / Portals Listing (Responsive Desktop Grid) */}
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Colors.primary} />
             <Text style={styles.loadingText}>Fetching government programs...</Text>
           </View>
+        ) : loadError && filteredList.length === 0 && filteredPortals.length === 0 ? (
+          <ErrorState
+            title="Could Not Load Opportunities"
+            message={loadError}
+            onRetry={() => void loadData()}
+          />
         ) : viewMode === 'portals' ? (
           filteredPortals.length === 0 ? (
             <EmptyState

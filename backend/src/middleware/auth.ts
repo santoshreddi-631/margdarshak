@@ -1,9 +1,10 @@
 import { NextFunction, Response } from 'express';
 import { AuthenticatedRequest } from '../types';
 import { UnauthorizedError, ForbiddenError } from '../utils/appError';
-import { getAdminClient, isSupabaseConfigured } from '../config/supabase';
+import { getAdminClient, isSupabaseReachable, markSupabaseUnreachable, isSupabaseNetworkError } from '../config/supabase';
 import { env } from '../config/env';
 import { logger } from '../utils/logger';
+import { authService } from '../services/authService';
 
 /**
  * Cleanly authenticate requests using Supabase JWTs with full support
@@ -46,12 +47,26 @@ export const authenticateUser = async (
       throw new UnauthorizedError('Administrative or API service keys cannot be used as user bearer tokens.');
     }
 
-    // 3. In development / test, allow instant dev bypass via explicit header or mock/dev token
+    // 3. Verify Margdarshak backend-signed HS256 JWT (strict in both development & production)
+    if (token) {
+      const verifiedLocal = authService.verifyJwt(token);
+      if (verifiedLocal) {
+        req.user = {
+          id: verifiedLocal.id,
+          email: verifiedLocal.email,
+          role: verifiedLocal.role || 'authenticated',
+        };
+        req.token = token;
+        return next();
+      }
+    }
+
+    // 4. In development / test ONLY, allow instant dev bypass via explicit test header or mock/dev token
     const isMockOrDevToken =
       devUserIdHeader !== undefined ||
-      token.includes('mock-') ||
-      token.includes('dev-') ||
-      token.includes('test-');
+      token.startsWith('mock-') ||
+      token.startsWith('dev-') ||
+      token.startsWith('test-');
 
     if (!isProd && isMockOrDevToken) {
       const devId = devUserIdHeader || '11111111-2222-3333-4444-555555555555';
@@ -72,25 +87,19 @@ export const authenticateUser = async (
       throw new UnauthorizedError('Mock or development authentication tokens are not allowed in production.');
     }
 
-    if (!isSupabaseConfigured()) {
-      if (env.NODE_ENV !== 'production') {
-        req.user = {
-          id: devUserIdHeader || '11111111-2222-3333-4444-555555555555',
-          email: 'dev@margdarshak.local',
-          role: devRoleHeader || 'authenticated',
-        };
-        req.token = token;
-        return next();
-      }
-      throw new UnauthorizedError('Supabase authentication service is currently not configured.');
+    if (!isSupabaseReachable()) {
+      throw new UnauthorizedError('Invalid or unrecognized authentication token.');
     }
 
-    // 4. Verify token server-side via Supabase Auth
+    // 5. Verify token server-side via Supabase Auth
     try {
       const supabase = getAdminClient();
       const { data: { user }, error } = await supabase.auth.getUser(token);
 
       if (error || !user) {
+        if (error && isSupabaseNetworkError(error)) {
+          markSupabaseUnreachable();
+        }
         if (env.NODE_ENV !== 'production' && devUserIdHeader) {
           logger.warn(`[AUTH] Supabase token check failed, falling back to X-Dev-User-Id: ${devUserIdHeader}`);
           req.user = {

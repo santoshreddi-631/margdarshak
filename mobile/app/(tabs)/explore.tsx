@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -26,12 +26,14 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useAuth } from '@/context/AuthContext';
 import {
   fetchCareers,
   fetchCareerCategories,
   fetchSavedCareers,
   toggleSaveCareer,
+  getLastApiStatus,
   type ApiCareer,
   type ApiCareerCategory,
 } from '@/services/api';
@@ -44,6 +46,13 @@ const CATEGORY_CODE_ALIASES: Record<string, string[]> = {
   healthcare: ['healthcare', 'healthcare_support'],
   digital: ['digital', 'digital_services', 'digital_tech'],
   digital_services: ['digital_services', 'digital', 'digital_tech'],
+  design: ['design', 'design_media'],
+  design_media: ['design_media', 'design'],
+  logistics: ['logistics', 'logistics_supply'],
+  logistics_supply: ['logistics_supply', 'logistics'],
+  business: ['business', 'finance'],
+  government_services: ['government_services', 'government'],
+  education: ['education', 'teaching'],
 };
 
 export default function ExploreScreen() {
@@ -60,6 +69,8 @@ export default function ExploreScreen() {
   const [careers, setCareers] = useState<ApiCareer[]>([]);
   const [savedCareerIds, setSavedCareerIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (params.category && typeof params.category === 'string') {
@@ -67,25 +78,30 @@ export default function ExploreScreen() {
     }
   }, [params.category]);
 
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      try {
-        const [list, saved, cats] = await Promise.all([
-          fetchCareers(language),
-          fetchSavedCareers(language),
-          fetchCareerCategories(language),
-        ]);
-        setCareers(list);
-        setSavedCareerIds(saved);
-        setCategories(cats);
-      } catch (_e) {
-      } finally {
-        setLoading(false);
-      }
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [list, saved, cats] = await Promise.all([
+        fetchCareers(language),
+        fetchSavedCareers(language),
+        fetchCareerCategories(language),
+      ]);
+      setCareers(list);
+      setSavedCareerIds(saved);
+      setCategories(cats);
+      const status = getLastApiStatus();
+      setFallbackNotice(status.usingFallback ? status.reason : null);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Unable to load career pathways right now.');
+    } finally {
+      setLoading(false);
     }
-    loadData();
   }, [language]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const categoryPills = useMemo(() => {
     return [
@@ -188,12 +204,34 @@ export default function ExploreScreen() {
           </Text>
         </View>
 
+        {/* Fallback notice if serving offline catalog */}
+        {fallbackNotice ? (
+          <Card variant="outlined" padding="sm" style={{ marginBottom: Spacing.sm, borderColor: Colors.warning }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: Typography.fontSizes.caption, color: Colors.textSecondary }}>
+                {fallbackNotice}
+              </Text>
+              <Pressable onPress={() => void loadData()}>
+                <Text style={{ fontSize: Typography.fontSizes.caption, fontWeight: Typography.fontWeights.bold, color: Colors.primaryDark }}>
+                  Retry
+                </Text>
+              </Pressable>
+            </View>
+          </Card>
+        ) : null}
+
         {/* Career Listings Grid (Responsive on desktop web) */}
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Colors.primary} />
             <Text style={styles.loadingText}>Loading career pathways...</Text>
           </View>
+        ) : loadError && filteredCareers.length === 0 ? (
+          <ErrorState
+            title="Could Not Load Careers"
+            message={loadError}
+            onRetry={() => void loadData()}
+          />
         ) : filteredCareers.length === 0 ? (
           <EmptyState
             title="No Careers Match Your Search"

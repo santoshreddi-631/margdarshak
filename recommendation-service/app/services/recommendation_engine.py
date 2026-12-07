@@ -35,16 +35,15 @@ class RecommendationEngine:
         if not prefs:
             return 75.0
 
-        env_score = 70.0
         student_env = prefs.preferred_work_environment or "field_practical"
         career_envs = career.preferred_work_environment or ["field_practical", "hybrid"]
 
         if student_env in career_envs:
             env_score = 100.0
-        elif "hybrid" in career_envs:
-            env_score = 85.0
+        elif "hybrid" in career_envs or student_env == "hybrid":
+            env_score = 80.0
         else:
-            env_score = 50.0
+            env_score = 25.0
 
         reloc_score = 80.0
         reloc = prefs.willingness_to_relocate or "within_state"
@@ -53,23 +52,67 @@ class RecommendationEngine:
         elif reloc == "within_state":
             reloc_score = 85.0
         elif reloc == "within_district":
-            # Certain careers (solar, cctv, dairy) are exceptionally suited for local district practice
-            if career.category in ["trades", "agriculture"]:
-                reloc_score = 90.0
+            if career.category in ["trades", "agriculture", "artisan", "retail_service"]:
+                reloc_score = 92.0
             else:
-                reloc_score = 65.0
+                reloc_score = 62.0
 
-        method_score = 80.0
-        if prefs.preferred_learning_method == "practical_hands_on" and career.category in ["trades", "agriculture"]:
-            method_score = 95.0
+        method = prefs.preferred_learning_method or "practical_hands_on"
+        method_score = 75.0
+        if method == "practical_hands_on" and career.category in ["trades", "agriculture", "healthcare", "artisan"]:
+            method_score = 98.0
+        elif method == "classroom" and career.category in ["government", "education", "finance", "technical", "business"]:
+            method_score = 96.0
+        elif method in ["online", "balanced"] and career.category in ["technical", "design", "business", "finance"]:
+            method_score = 94.0
+        elif method == "apprenticeship" and career.category in ["trades", "logistics", "hospitality", "retail_service"]:
+            method_score = 96.0
 
-        weighted_pref = (0.50 * env_score) + (0.30 * reloc_score) + (0.20 * method_score)
+        timing_score = 80.0
+        if prefs.career_timing and career.ideal_career_timing:
+            t_norm = prefs.career_timing.lower()
+            t_aliases = {t_norm}
+            if t_norm in ["short_term", "early_employment"]:
+                t_aliases.update({"short_term", "early_employment"})
+            elif t_norm in ["medium_term", "medium_growth", "government_exam"]:
+                t_aliases.update({"medium_term", "medium_growth", "government_exam"})
+            elif t_norm in ["long_term", "long_term_mastery"]:
+                t_aliases.update({"long_term", "long_term_mastery"})
+            elif t_norm in ["entrepreneurial", "entrepreneurship"]:
+                t_aliases.update({"entrepreneurial", "entrepreneurship"})
+            career_timings = {str(ct).lower() for ct in career.ideal_career_timing}
+            timing_score = 100.0 if t_aliases.intersection(career_timings) else 48.0
+
+        dynamic_score = 80.0
+        if prefs.team_dynamic and career.ideal_team_dynamic:
+            d_norm = prefs.team_dynamic.lower()
+            d_aliases = {d_norm}
+            if d_norm in ["independent", "independent_solo"]:
+                d_aliases.update({"independent", "independent_solo"})
+            elif d_norm in ["small_team", "team_collaboration", "large_org"]:
+                d_aliases.update({"small_team", "team_collaboration", "large_org"})
+            elif d_norm in ["outdoor_field", "field_practical"]:
+                d_aliases.update({"outdoor_field", "team_collaboration"})
+            career_dynamics = {str(cd).lower() for cd in career.ideal_team_dynamic}
+            dynamic_score = 100.0 if d_aliases.intersection(career_dynamics) else 52.0
+
+        if prefs.career_timing or prefs.team_dynamic:
+            weighted_pref = (
+                (0.35 * env_score)
+                + (0.20 * reloc_score)
+                + (0.15 * method_score)
+                + (0.15 * timing_score)
+                + (0.15 * dynamic_score)
+            )
+        else:
+            weighted_pref = (0.50 * env_score) + (0.30 * reloc_score) + (0.20 * method_score)
+
         return round(min(100.0, max(0.0, weighted_pref)), 2)
 
     def generate_recommendations(
         self,
         student_input: StudentInput,
-        limit: int = 5
+        limit: int = 12
     ) -> RecommendationResponse:
         """
         Executes multi-stage recommendation pipeline:
@@ -120,7 +163,9 @@ class RecommendationEngine:
 
             skill_score, matched_skills, missing_skills = calculate_skill_match(
                 student_skills=student_input.skills,
-                career=career
+                career=career,
+                relevant_subjects=student_input.relevant_subjects,
+                certifications=student_input.certifications,
             )
 
             pref_score = self.calculate_preference_match(student_input, career)

@@ -1,7 +1,14 @@
-import { getAdminClient, getUserClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  getUserClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
 import { LanguageCode, Roadmap, RoadmapStep, UserProgress } from '../types';
 import { ROADMAPS_DATA } from '../data/roadmapsData';
 import { CAREERS_DATA } from '../data/careersData';
+import { profileService } from './profileService';
 import { logger } from '../utils/logger';
 
 // In-memory fallback tracking for dev / test sandbox environments
@@ -47,7 +54,7 @@ export class RoadmapService {
    * List all available career roadmaps with localized career titles
    */
   async getRoadmapsList(lang: LanguageCode = 'en') {
-    if (isSupabaseConfigured()) {
+    if (isSupabaseReachable()) {
       try {
         const client = getAdminClient();
         const { data, error } = await client
@@ -69,7 +76,9 @@ export class RoadmapService {
           `)
           .order('career_id', { ascending: true });
 
-        if (!error && data && data.length > 0) {
+        if (error && isSupabaseNetworkError(error)) {
+          markSupabaseUnreachable();
+        } else if (!error && data && data.length > 0) {
           return data.map((rm: any) => {
             const c = Array.isArray(rm.career) ? rm.career[0] : rm.career;
             const tr =
@@ -87,23 +96,28 @@ export class RoadmapService {
           });
         }
       } catch (err: any) {
+        if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
         logger.warn('Failed fetching roadmaps list:', err.message);
       }
     }
 
-    return ROADMAPS_DATA.map((rm) => {
-      const c = CAREERS_DATA.find((item) => item.id === rm.career_id);
-      const tr = c?.translations?.[lang] || c?.translations?.en;
-      return {
-        id: rm.id,
-        career_id: rm.career_id,
-        career_slug: c?.slug,
-        career_title: tr?.title || c?.title || rm.title,
-        title: rm.title,
-        total_stages: rm.total_stages,
-        estimated_duration: rm.estimated_duration,
-      };
-    });
+    const dedupMap = new Map<string, any>();
+    for (const rm of ROADMAPS_DATA) dedupMap.set(rm.career_id, rm);
+    return Array.from(dedupMap.values())
+      .sort((a, b) => a.career_id.localeCompare(b.career_id))
+      .map((rm) => {
+        const c = CAREERS_DATA.find((item) => item.id === rm.career_id);
+        const tr = c?.translations?.[lang] || c?.translations?.en;
+        return {
+          id: rm.id,
+          career_id: rm.career_id,
+          career_slug: c?.slug,
+          career_title: tr?.title || c?.title || rm.title,
+          title: rm.title,
+          total_stages: rm.total_stages,
+          estimated_duration: rm.estimated_duration,
+        };
+      });
   }
 
   /**
@@ -125,31 +139,33 @@ export class RoadmapService {
     let dbCareerFallback: any = null;
 
     // 1. Try loading career & roadmap from Supabase
-    if (isSupabaseConfigured()) {
+    if (isSupabaseReachable()) {
       try {
         const client = getAdminClient();
         if (!this.isUuid(careerId)) {
-          const { data: slugCareer } = await client
+          const { data: slugCareer, error: scErr } = await client
             .from('careers')
             .select('id, slug, title, training_duration, translations:career_translations(language_code, title, description)')
             .eq('slug', careerId)
             .maybeSingle();
+          if (scErr && isSupabaseNetworkError(scErr)) markSupabaseUnreachable();
           if (slugCareer?.id) {
             dbCareerFallback = slugCareer;
             careerId = slugCareer.id;
           }
         } else {
-          const { data: uuidCareer } = await client
+          const { data: uuidCareer, error: ucErr } = await client
             .from('careers')
             .select('id, slug, title, training_duration, translations:career_translations(language_code, title, description)')
             .eq('id', careerId)
             .maybeSingle();
+          if (ucErr && isSupabaseNetworkError(ucErr)) markSupabaseUnreachable();
           if (uuidCareer) {
             dbCareerFallback = uuidCareer;
           }
         }
 
-        if (this.isUuid(careerId)) {
+        if (this.isUuid(careerId) && isSupabaseReachable()) {
           const { data: rm } = await client
             .from('roadmaps')
             .select('*')
@@ -170,6 +186,7 @@ export class RoadmapService {
           }
         }
       } catch (err: any) {
+        if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
         logger.warn('Failed querying roadmap from Supabase, using seed data:', err.message);
       }
     }
@@ -238,11 +255,11 @@ export class RoadmapService {
     const userProgressMap = new Map<string, { status: any; completed_at: string | null; notes: string | null }>();
 
     if (userId) {
-      // a. Fetch student's skills from user_skills
-      if (isSupabaseConfigured()) {
+      // a. Fetch student's skills from user_skills (Supabase or local profile cache)
+      if (isSupabaseReachable()) {
         try {
           const client = getAdminClient();
-          const { data: userSkillsData } = await client
+          const { data: userSkillsData, error: usErr } = await client
             .from('user_skills')
             .select(`
               proficiency_level,
@@ -252,7 +269,9 @@ export class RoadmapService {
             `)
             .eq('user_id', userId);
 
-          if (userSkillsData) {
+          if (usErr && isSupabaseNetworkError(usErr)) {
+            markSupabaseUnreachable();
+          } else if (userSkillsData) {
             userSkillsData.forEach((us: any) => {
               const skillName = us.skill?.name;
               if (skillName) {
@@ -266,7 +285,7 @@ export class RoadmapService {
 
           // b. Fetch existing user_progress records (UUID step IDs only)
           const stepIds = rawSteps.map((s) => s.id).filter((id) => this.isUuid(id));
-          if (stepIds.length > 0) {
+          if (stepIds.length > 0 && isSupabaseReachable()) {
             const { data: progressData } = await client
               .from('user_progress')
               .select('roadmap_step_id, status, completed_at, notes')
@@ -284,7 +303,25 @@ export class RoadmapService {
             }
           }
         } catch (e: any) {
+          if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
           logger.warn('Error fetching user skills or progress from DB:', e.message);
+        }
+      }
+
+      if (acquiredSkills.length === 0) {
+        try {
+          const profData = await profileService.getProfile(userId, token);
+          for (const us of profData.skills || []) {
+            const sName = us.skill?.name;
+            if (sName) {
+              acquiredSkills.push({
+                name: sName.toLowerCase().trim(),
+                proficiency: us.proficiency_level || 'intermediate',
+              });
+            }
+          }
+        } catch {
+          // Ignore memory fallback read errors
         }
       }
 
@@ -390,7 +427,7 @@ export class RoadmapService {
     // 5. Persist initial tailored progress rows into user_progress (UUID step IDs only)
     const uuidRecordsToPersist = recordsToPersist.filter((r) => this.isUuid(r.roadmap_step_id));
     if (userId && recordsToPersist.length > 0) {
-      if (isSupabaseConfigured() && uuidRecordsToPersist.length > 0) {
+      if (isSupabaseReachable() && uuidRecordsToPersist.length > 0) {
         try {
           const client = token && !token.includes('dev') && !token.includes('mock')
             ? getUserClient(token)
@@ -401,6 +438,7 @@ export class RoadmapService {
             .upsert(uuidRecordsToPersist, { onConflict: 'user_id,roadmap_step_id' });
           logger.info(`Persisted ${uuidRecordsToPersist.length} tailored progress rows for user ${userId}`);
         } catch (persistErr: any) {
+          if (isSupabaseNetworkError(persistErr)) markSupabaseUnreachable();
           logger.warn('Failed persisting tailored progress to Supabase:', persistErr.message);
         }
       }
@@ -467,7 +505,7 @@ export class RoadmapService {
     }
     userMem.set(roadmapStepId, fallbackRecord);
 
-    if (!isSupabaseConfigured() || !this.isUuid(roadmapStepId)) {
+    if (!isSupabaseReachable() || !this.isUuid(roadmapStepId)) {
       return fallbackRecord;
     }
 
@@ -491,11 +529,14 @@ export class RoadmapService {
         .select()
         .single();
 
-      if (!error && data) {
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (!error && data) {
         userMem.set(roadmapStepId, data as UserProgress);
         return data as UserProgress;
       }
     } catch (e: any) {
+      if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
       logger.warn('Error updating progress in Supabase, using fallback record:', e.message);
     }
 
@@ -506,7 +547,7 @@ export class RoadmapService {
    * Get all progress entries for a student across all roadmaps
    */
   async getUserProgress(userId: string, token?: string) {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       const memMap = devProgressMemory.get(userId);
       return memMap ? Array.from(memMap.values()) : [];
     }
@@ -544,10 +585,13 @@ export class RoadmapService {
         `)
         .eq('user_id', userId);
 
-      if (!error && data && data.length > 0) {
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (!error && data && data.length > 0) {
         return data;
       }
     } catch (e: any) {
+      if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
       logger.warn('Error querying user progress from Supabase:', e.message);
     }
 

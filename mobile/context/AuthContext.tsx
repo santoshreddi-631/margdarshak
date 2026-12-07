@@ -2,7 +2,20 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, isSupabaseConfigured } from '@/services/supabase';
 import i18n from '@/i18n';
-import { syncLanguagePreference } from '@/services/api';
+import {
+  authLoginApi,
+  authRegisterApi,
+  syncLanguagePreference,
+} from '@/services/api';
+import {
+  ASSESSMENT_STORAGE_KEYS,
+  clearAllUserTransientStorage,
+} from '@/services/assessmentStorage';
+import {
+  generateSalt,
+  hashPasswordLocal,
+  verifyPasswordLocal,
+} from '@/utils/crypto';
 
 export type SupportedLanguage = 'en' | 'te' | 'hi';
 
@@ -44,7 +57,89 @@ const STORAGE_KEYS = {
   ONBOARDED: '@margdarshak_onboarded',
   PROFILE: '@margdarshak_user_profile',
   DEV_SESSION: '@margdarshak_dev_session',
+  AUTH_TOKEN: '@margdarshak_auth_token',
+  REGISTERED_USERS: '@margdarshak_registered_users',
 };
+
+interface LocalRegisteredUser {
+  id: string;
+  email: string;
+  fullName: string;
+  salt: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+const SNAPSHOT_PREFIX = '@margdarshak_user_snapshot_';
+const SNAPSHOT_KEYS = [
+  STORAGE_KEYS.PROFILE,
+  ASSESSMENT_STORAGE_KEYS.STUDENT_PROFILE_FULL,
+  ASSESSMENT_STORAGE_KEYS.ASSESSMENT_COMPLETED,
+  ASSESSMENT_STORAGE_KEYS.ASSESSMENT_DRAFT,
+  ASSESSMENT_STORAGE_KEYS.LATEST_RECOMMENDATIONS,
+  ASSESSMENT_STORAGE_KEYS.ACTIVE_CAREER_ID,
+  ASSESSMENT_STORAGE_KEYS.USER_PROGRESS,
+  ASSESSMENT_STORAGE_KEYS.SAVED_CAREERS,
+  ASSESSMENT_STORAGE_KEYS.SAVED_RESOURCES,
+];
+
+async function getRegisteredUsersMap(): Promise<Record<string, LocalRegisteredUser>> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEYS.REGISTERED_USERS);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function saveLocalRegisteredUser(user: LocalRegisteredUser): Promise<void> {
+  const map = await getRegisteredUsersMap();
+  map[user.email.toLowerCase()] = user;
+  await AsyncStorage.setItem(STORAGE_KEYS.REGISTERED_USERS, JSON.stringify(map));
+}
+
+async function saveUserSnapshot(userId?: string): Promise<void> {
+  if (!userId) return;
+  try {
+    const entries: Record<string, string | null> = {};
+    await Promise.all(
+      SNAPSHOT_KEYS.map(async (key) => {
+        entries[key] = await AsyncStorage.getItem(key);
+      })
+    );
+    await AsyncStorage.setItem(`${SNAPSHOT_PREFIX}${userId}`, JSON.stringify(entries));
+  } catch {
+    // non-fatal
+  }
+}
+
+async function restoreUserSnapshot(userId?: string): Promise<UserProfile | null> {
+  if (!userId) return null;
+  try {
+    const raw = await AsyncStorage.getItem(`${SNAPSHOT_PREFIX}${userId}`);
+    if (!raw) return null;
+    const entries = JSON.parse(raw) as Record<string, string | null>;
+    await Promise.all(
+      Object.entries(entries).map(([k, v]) =>
+        v !== null && v !== undefined ? AsyncStorage.setItem(k, v) : AsyncStorage.removeItem(k)
+      )
+    );
+    const profRaw = entries[STORAGE_KEYS.PROFILE];
+    return profRaw ? JSON.parse(profRaw) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function clearSessionKeys(currentUserId?: string): Promise<void> {
+  await saveUserSnapshot(currentUserId);
+  await clearAllUserTransientStorage();
+  await Promise.all([
+    AsyncStorage.removeItem(STORAGE_KEYS.PROFILE),
+    AsyncStorage.removeItem(STORAGE_KEYS.DEV_SESSION),
+    AsyncStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN),
+  ]);
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -155,50 +250,213 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signUp = async (email: string, password: string, fullName: string) => {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-          },
-        },
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = fullName.trim();
+    if (!cleanEmail || !password || cleanName.length < 2) {
+      return { error: 'Please provide your full name, valid email, and password (min 6 characters).' };
+    }
+
+    // Check backend API registration first (handles Supabase + Render/Express auth securely)
+    const apiRes = await authRegisterApi({
+      email: cleanEmail,
+      password,
+      full_name: cleanName,
+      preferred_language: language,
+    });
+
+    if (apiRes.isAuthFailure) {
+      return { error: apiRes.error || 'Registration failed. Please check your details.' };
+    }
+
+    if (apiRes.ok && apiRes.data?.user && apiRes.data?.token) {
+      await clearSessionKeys(user?.id);
+      const registeredUser: AuthUser = {
+        id: apiRes.data.user.id,
+        email: apiRes.data.user.email || cleanEmail,
+        fullName: apiRes.data.user.full_name || cleanName,
+        role: apiRes.data.user.role || 'authenticated',
+      };
+      // Also record password hash locally for offline logins
+      const salt = generateSalt();
+      await saveLocalRegisteredUser({
+        id: registeredUser.id,
+        email: cleanEmail,
+        fullName: registeredUser.fullName,
+        salt,
+        passwordHash: hashPasswordLocal(password, salt),
+        createdAt: new Date().toISOString(),
       });
 
-      if (error) {
-        return { error: error.message };
-      }
+      const initialProfile: UserProfile = {
+        name: registeredUser.fullName,
+        ageRange: '',
+        state: apiRes.data.profile?.state || '',
+        district: apiRes.data.profile?.district || '',
+        educationLevel: apiRes.data.profile?.current_education_level || '',
+      };
 
-      if (data.user) {
-        setUser({
-          id: data.user.id,
-          email: data.user.email ?? email,
-          fullName,
-          role: 'authenticated',
-        });
-        setIsAdminState(false);
-      }
+      await Promise.all([
+        AsyncStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, apiRes.data.token),
+        AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(registeredUser)),
+        AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(initialProfile)),
+      ]);
+      setUser(registeredUser);
+      setProfile(initialProfile);
+      setIsAdminState(false);
       return {};
     }
 
-    // Development Mode Offline Sandbox Fallback
-    const mockUser: AuthUser = {
-      id: `dev-user-${Date.now()}`,
-      email,
-      fullName,
+    // Supabase direct signup if backend unavailable and Supabase configured
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          data: { full_name: cleanName },
+        },
+      });
+      if (error) {
+        return { error: error.message };
+      }
+      if (data.user) {
+        await clearSessionKeys(user?.id);
+        const sbUser: AuthUser = {
+          id: data.user.id,
+          email: data.user.email ?? cleanEmail,
+          fullName: cleanName,
+          role: 'authenticated',
+        };
+        const initialProfile: UserProfile = {
+          name: cleanName,
+          ageRange: '',
+          state: '',
+          district: '',
+          educationLevel: '',
+        };
+        await AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(initialProfile));
+        setUser(sbUser);
+        setProfile(initialProfile);
+        setIsAdminState(false);
+        return {};
+      }
+    }
+
+    // Offline strict local registration fallback with salted SHA-256 hash
+    const existingUsers = await getRegisteredUsersMap();
+    if (existingUsers[cleanEmail]) {
+      return { error: 'An account with this email already exists on this device. Please sign in.' };
+    }
+
+    await clearSessionKeys(user?.id);
+    const localId = `user-${Date.now()}`;
+    const salt = generateSalt();
+    await saveLocalRegisteredUser({
+      id: localId,
+      email: cleanEmail,
+      fullName: cleanName,
+      salt,
+      passwordHash: hashPasswordLocal(password, salt),
+      createdAt: new Date().toISOString(),
+    });
+
+    const localUser: AuthUser = {
+      id: localId,
+      email: cleanEmail,
+      fullName: cleanName,
       role: 'authenticated',
     };
-    await AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(mockUser));
-    setUser(mockUser);
+    const initialProfile: UserProfile = {
+      name: cleanName,
+      ageRange: '',
+      state: '',
+      district: '',
+      educationLevel: '',
+    };
+
+    await Promise.all([
+      AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(localUser)),
+      AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(initialProfile)),
+    ]);
+    setUser(localUser);
+    setProfile(initialProfile);
     setIsAdminState(false);
     return {};
   };
 
   const signIn = async (email: string, password: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return { error: 'Please enter both your email address and password.' };
+    }
+
+    const existingUsers = await getRegisteredUsersMap();
+    const localRegistered = existingUsers[cleanEmail];
+
+    // 1. Authenticate against Backend API first
+    const apiRes = await authLoginApi({ email: cleanEmail, password });
+    if (apiRes.ok && apiRes.data?.user && apiRes.data?.token) {
+      await clearSessionKeys(user?.id);
+      const loggedIn: AuthUser = {
+        id: apiRes.data.user.id,
+        email: apiRes.data.user.email || cleanEmail,
+        fullName: apiRes.data.user.full_name || '',
+        role: apiRes.data.user.role || 'authenticated',
+      };
+      const isUserAdmin = loggedIn.role === 'admin';
+      const restored = await restoreUserSnapshot(loggedIn.id);
+      const resolvedProfile: UserProfile = restored || {
+        name: loggedIn.fullName || apiRes.data.profile?.full_name || '',
+        ageRange: '',
+        state: apiRes.data.profile?.state || '',
+        district: apiRes.data.profile?.district || '',
+        educationLevel: apiRes.data.profile?.current_education_level || '',
+      };
+
+      await Promise.all([
+        AsyncStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, apiRes.data.token),
+        AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(loggedIn)),
+        AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(resolvedProfile)),
+      ]);
+      setUser(loggedIn);
+      setProfile(resolvedProfile);
+      setIsAdminState(isUserAdmin);
+      return {};
+    }
+
+    // If backend rejected the credentials directly: only permit login if user previously registered purely offline on this device AND password hash matches
+    if (apiRes.isAuthFailure) {
+      if (localRegistered && verifyPasswordLocal(password, localRegistered.salt, localRegistered.passwordHash)) {
+        await clearSessionKeys(user?.id);
+        const offlineUser: AuthUser = {
+          id: localRegistered.id,
+          email: localRegistered.email,
+          fullName: localRegistered.fullName,
+          role: 'authenticated',
+        };
+        const restored = await restoreUserSnapshot(offlineUser.id);
+        const resolvedProfile: UserProfile = restored || {
+          name: offlineUser.fullName,
+          ageRange: '',
+          state: '',
+          district: '',
+          educationLevel: '',
+        };
+        await Promise.all([
+          AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(offlineUser)),
+          AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(resolvedProfile)),
+        ]);
+        setUser(offlineUser);
+        setProfile(resolvedProfile);
+        setIsAdminState(false);
+        return {};
+      }
+      return { error: apiRes.error || 'Invalid email or password. Please register first if you are a new user.' };
+    }
+
+    // 2. Direct Supabase fallback if configured
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: cleanEmail,
         password,
       });
 
@@ -207,27 +465,66 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (data.user) {
+        await clearSessionKeys(user?.id);
         const isUserAdmin = data.user.app_metadata?.role === 'admin';
-        setUser({
+        const sbName = data.user.user_metadata?.full_name ?? '';
+        const sbUser: AuthUser = {
           id: data.user.id,
-          email: data.user.email ?? email,
-          fullName: data.user.user_metadata?.full_name ?? '',
+          email: data.user.email ?? cleanEmail,
+          fullName: sbName,
           role: isUserAdmin ? 'admin' : 'authenticated',
-        });
+        };
+        const restored = await restoreUserSnapshot(sbUser.id);
+        const initialProf = restored || {
+          name: sbName,
+          ageRange: '',
+          state: '',
+          district: '',
+          educationLevel: '',
+        };
+        await AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(initialProf));
+        setUser(sbUser);
+        setProfile(initialProf);
         setIsAdminState(isUserAdmin);
+        return {};
       }
-      return {};
     }
 
-    // Development Mode Offline Sandbox Fallback
-    const devUser: AuthUser = {
-      id: 'dev-demo-user-1',
-      email,
-      fullName: email.split('@')[0] || 'Rahul Sharma',
+    // 3. Offline strict credential check — NEVER accept unregistered or mismatched passwords
+    if (!localRegistered) {
+      return {
+        error: 'No account found for this email. Please create an account using Sign Up first.',
+      };
+    }
+
+    if (!verifyPasswordLocal(password, localRegistered.salt, localRegistered.passwordHash)) {
+      return {
+        error: 'Incorrect email or password. Please check your credentials and try again.',
+      };
+    }
+
+    await clearSessionKeys(user?.id);
+    const verifiedUser: AuthUser = {
+      id: localRegistered.id,
+      email: localRegistered.email,
+      fullName: localRegistered.fullName,
       role: 'authenticated',
     };
-    await AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(devUser));
-    setUser(devUser);
+    const restored = await restoreUserSnapshot(verifiedUser.id);
+    const resolvedProfile: UserProfile = restored || {
+      name: verifiedUser.fullName,
+      ageRange: '',
+      state: '',
+      district: '',
+      educationLevel: '',
+    };
+
+    await Promise.all([
+      AsyncStorage.setItem(STORAGE_KEYS.DEV_SESSION, JSON.stringify(verifiedUser)),
+      AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(resolvedProfile)),
+    ]);
+    setUser(verifiedUser);
+    setProfile(resolvedProfile);
     setIsAdminState(false);
     return {};
   };
@@ -243,18 +540,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
+      try {
+        await supabase.auth.signOut();
+      } catch {}
     }
-    await Promise.all([
-      AsyncStorage.removeItem(STORAGE_KEYS.DEV_SESSION),
-    ]);
+    await clearSessionKeys(user?.id);
     setUser(null);
+    setProfile(null);
     setIsAdminState(false);
   };
 
   const updateProfile = async (data: UserProfile) => {
     setProfile(data);
     await AsyncStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(data));
+    if (user?.id) {
+      await saveUserSnapshot(user.id);
+    }
   };
 
   const completeOnboarding = async () => {
@@ -266,11 +567,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await signOut();
     setIsOnboarded(false);
     setProfile(null);
-    await Promise.all([
-      AsyncStorage.removeItem(STORAGE_KEYS.ONBOARDED),
-      AsyncStorage.removeItem(STORAGE_KEYS.PROFILE),
-      AsyncStorage.removeItem(STORAGE_KEYS.DEV_SESSION),
-    ]);
+    await AsyncStorage.removeItem(STORAGE_KEYS.ONBOARDED);
   };
 
   return (

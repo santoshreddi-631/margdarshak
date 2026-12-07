@@ -122,3 +122,42 @@ def test_ineligible_careers_penalized_when_not_filtered():
     # Ineligible careers have edu_score 0 and are penalized
     for inel in ineligible_recs:
         assert inel.score_breakdown.education_match == 0.0
+
+
+def test_mobile_assessment_aliases_and_domain_accuracy():
+    """Verifies normalization of mobile assessment payloads and accurate domain ranking across 44 careers."""
+    design_student = StudentInput(
+        user_id="design-user",
+        profile=StudentProfile(current_education_level="12th_standard"),
+        interests=[StudentInterest(code="design", name="Creative Arts & Design")],
+        skills=[
+            StudentSkill(name="creativity", proficiency_level="advanced"),
+            StudentSkill(name="communication", proficiency_level="intermediate"),
+        ],
+        preferences=StudentPreferences(
+            preferred_work_environment="office_desk",
+            preferred_learning_method="theoretical_conceptual",
+            career_timing="short_term",
+            team_dynamic="independent",
+        ),
+        relevant_subjects=["english_languages"],
+    )
+    res_design = recommendation_engine.generate_recommendations(design_student, limit=12)
+    assert len(res_design.recommendations) >= 5
+    top_slugs = [r.slug for r in res_design.recommendations[:3]]
+    assert any(s in top_slugs for s in ["graphic-design-video-editor", "apparel-tailoring-technician"])
+
+    logistics_student = StudentInput(
+        user_id="logistics-user",
+        profile=StudentProfile(current_education_level="12th_standard"),
+        interests=[StudentInterest(code="logistics", name="Supply Chain & Logistics")],
+        skills=[StudentSkill(name="analytical_thinking", proficiency_level="advanced")],
+        preferences=StudentPreferences(
+            preferred_work_environment="field_practical",
+            preferred_learning_method="balanced",
+        ),
+    )
+    res_logistics = recommendation_engine.generate_recommendations(logistics_student, limit=12)
+    top_log_slugs = [r.slug for r in res_logistics.recommendations[:4]]
+    assert any("logistics" in s or "fleet" in s or "supply" in s or "warehouse" in s or "retail" in s for s in top_log_slugs)
+

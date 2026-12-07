@@ -36,7 +36,7 @@ def get_education_rank(edu_level: Optional[str]) -> int:
         return EDUCATION_HIERARCHY[clean]
 
     text = edu_level.lower()
-    if "below" in text:
+    if "below" in text or "no formal" in text:
         return 0
     if "10th" in text or "matric" in text:
         return 1
@@ -44,11 +44,29 @@ def get_education_rank(edu_level: Optional[str]) -> int:
         return 2
     if "diploma" in text or "polytechnic" in text:
         return 3
+    if any(k in text for k in ["master", "mca", "m.tech", "postgraduate", "mba"]):
+        return 5
     if any(k in text for k in ["bachelor", "degree", "b.tech", "b.sc", "bca", "b.com", "bba", "b.ed", "graduate"]):
         return 4
-    if any(k in text for k in ["master", "mca", "m.tech", "postgraduate"]):
-        return 5
     return 1
+
+
+STREAM_SYNONYMS = {
+    "science": ["science", "mpc", "bipc", "pcm", "pcb", "biology", "physics", "chemistry", "cs", "computer"],
+    "commerce": ["commerce", "cec", "mec", "accounts", "accountancy", "business", "finance"],
+    "arts": ["arts", "humanities", "hec", "social"],
+    "vocational": ["vocational", "iti", "trade", "diploma", "polytechnic"],
+}
+
+
+def _stream_matches(clean_stream: str, allowed_streams: list) -> bool:
+    for allowed in allowed_streams:
+        if allowed in clean_stream:
+            return True
+        for syn in STREAM_SYNONYMS.get(allowed, []):
+            if syn in clean_stream:
+                return True
+    return False
 
 def check_eligibility(
     student_education_level: str,
@@ -82,7 +100,7 @@ def check_eligibility(
     if "any" not in allowed_streams:
         if student_stream:
             clean_stream = student_stream.lower()
-            if not any(allowed in clean_stream for allowed in allowed_streams):
+            if not _stream_matches(clean_stream, allowed_streams):
                 # If stream is strictly mandated in mandatory rules, mark ineligible
                 if any("stream" in rule.lower() for rule in career.eligibility_requirements.mandatory_rules):
                     info = EducationEligibilityInfo(

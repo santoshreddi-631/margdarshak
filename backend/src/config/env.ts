@@ -9,6 +9,7 @@ const envSchema = z.object({
   SUPABASE_URL: z.string().default(''),
   SUPABASE_ANON_KEY: z.string().default(''),
   SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
+  AUTH_JWT_SECRET: z.string().default('margdarshak-career-auth-hs256-secret-key-2026'),
   RECOMMENDATION_SERVICE_URL: z.string().default('http://localhost:8000'),
   ALLOWED_ORIGINS: z
     .string()

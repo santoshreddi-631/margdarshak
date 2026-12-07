@@ -1,4 +1,10 @@
-import { getAdminClient, getUserClient, isSupabaseConfigured } from '../config/supabase';
+import {
+  getAdminClient,
+  getUserClient,
+  isSupabaseReachable,
+  markSupabaseUnreachable,
+  isSupabaseNetworkError,
+} from '../config/supabase';
 import { LanguageCode, SavedCareer } from '../types';
 import { logger } from '../utils/logger';
 
@@ -10,7 +16,7 @@ export class SavedCareerService {
    * Get all saved careers for a student
    */
   async getSavedCareers(userId: string, lang: LanguageCode = 'en', token?: string): Promise<SavedCareer[]> {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return devSavedCareersMemory.get(userId) || [];
     }
 
@@ -52,7 +58,9 @@ export class SavedCareerService {
         .eq('user_id', userId)
         .order('created_at', { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (!error && data && data.length > 0) {
         return (data || []).map((row: any) => {
           const c = row.career;
           if (!c) {
@@ -124,7 +132,7 @@ export class SavedCareerService {
       devSavedCareersMemory.set(userId, list);
     }
 
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return fallbackRecord;
     }
 
@@ -137,10 +145,13 @@ export class SavedCareerService {
         .select()
         .single();
 
-      if (!error && data) {
+      if (error && isSupabaseNetworkError(error)) {
+        markSupabaseUnreachable();
+      } else if (!error && data) {
         return data as SavedCareer;
       }
     } catch (err: any) {
+      if (isSupabaseNetworkError(err)) markSupabaseUnreachable();
       logger.warn('Failed saving career to Supabase, saved in local dev memory:', err.message);
     }
 
@@ -157,18 +168,20 @@ export class SavedCareerService {
       list.filter((item) => item.career_id !== careerId && item.id !== careerId)
     );
 
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseReachable()) {
       return true;
     }
 
     try {
       const client = token ? getUserClient(token) : getAdminClient();
-      await client
+      const { error } = await client
         .from('saved_careers')
         .delete()
         .eq('user_id', userId)
         .or(`career_id.eq.${careerId},id.eq.${careerId}`);
+      if (error && isSupabaseNetworkError(error)) markSupabaseUnreachable();
     } catch (e: any) {
+      if (isSupabaseNetworkError(e)) markSupabaseUnreachable();
       logger.warn('Failed unsaving career from Supabase:', e.message);
     }
 

@@ -8,8 +8,8 @@ export const updateProfileSchema = z.object({
   educational_stream: z.string().optional().nullable(),
   course_or_specialization: z.string().optional().nullable(),
   graduation_year: z.string().optional().nullable(),
-  state: z.string().min(1, 'State is required'),
-  district: z.string().min(1, 'District is required'),
+  state: z.string().optional().default(''),
+  district: z.string().optional().default(''),
   willingness_to_relocate: z
     .enum(['within_district', 'within_state', 'anywhere_in_india'])
     .default('within_district'),

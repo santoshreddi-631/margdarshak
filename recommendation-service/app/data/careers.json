@@ -1,5 +1,437 @@
 [
   {
+    "id": "a1000000-0000-0000-0000-000000000001",
+    "slug": "solar-technician",
+    "name": "Solar PV Technician",
+    "category": "renewable_energy",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹18,000 - ₹32,000 / month (Field EPC / PM Surya Ghar installer)",
+    "training_duration": "3 to 6 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th Pass + ITI (Electrician/Wireman) or Suryamitra Certified",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th Pass + ITI (Electrician/Wireman) or Suryamitra Certified",
+        "Valid verification document or trade certification where required"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Solar Installation",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Electrical Wiring",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Electrical Fundamentals",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Problem Solving",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Time Management",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "engineering",
+      "renewable_energy",
+      "solar",
+      "electrical",
+      "electronics",
+      "mechanics",
+      "practical_trades",
+      "trades"
+    ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Mathematics",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Solar PV Technician",
+        "description": "Installs, tests, and maintains rooftop solar panels, grid-tied inverters, and storage batteries under schemes like PM Surya Ghar.",
+        "job_responsibilities": "Mounting solar modules on rooftops, wiring DC and AC combiner boxes, conducting earthing resistance tests, and configuring inverters."
+      },
+      "te": {
+        "title": "సోలార్ పివి టెక్నీషియన్ (Solar PV Systems Technician)",
+        "description": "పీఎం సూర్య ఘర్ పథకం క్రింద ఇళ్లపై మరియు వ్యవసాయ పంపులకు సోలార్ ప్యానెల్స్, ఇన్వర్టర్లు మరియు బ్యాటరీలను అమర్చి నిర్వహించే సాంకేతిక నిపుణుడు.",
+        "job_responsibilities": "రూఫ్‌టాప్‌పై సోలార్ ప్యానెల్స్ అమర్చడం, వైరింగ్ మరియు ఎర్తింగ్ పరీక్షలు చేయడం, ఇన్వర్టర్ కనెక్షన్లు ఇవ్వడం."
+      },
+      "hi": {
+        "title": "सोलर पीवी सिस्टम तकनीशियन (Solar PV Technician)",
+        "description": "पीएम सूर्य घर और कुसुम योजना के तहत घरों और खेतों में सोलर पैनल, इन्वर्टर और ग्रिड कनेक्शन स्थापित और मरम्मत करता है।",
+        "job_responsibilities": "छतों पर सोलर पैनल लगाना, डीसी/एसी वायरिंग, अर्थिंग परीक्षण और इन्वर्टर की जांच।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000002",
+    "slug": "organic-farm-supervisor",
+    "name": "Organic Farm & Soil Supervisor",
+    "category": "modern_agriculture",
+    "growth_demand": "emerging",
+    "estimated_salary_range": "₹16,000 - ₹25,000 / month",
+    "training_duration": "4 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th_standard",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th / 12th Pass",
+        "Valid verification document or trade certification where required"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Soil pH Testing",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Drip Irrigation Maintenance",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Agriculture Fundamentals",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Customer Communication",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "agriculture",
+      "modern_agriculture",
+      "farming",
+      "soil",
+      "science",
+      "rural"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Agriculture & Botany",
+      "Biology / Life Sciences",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Organic Farm & Soil Supervisor",
+        "description": "Guides farmer clusters in organic certification, soil pH testing, vermicomposting, bio-fertilizers, and drip irrigation optimization.",
+        "job_responsibilities": "Collecting soil samples, monitoring bio-compost pits, maintaining drip lines, and assisting FPOs with PGS-India certification."
+      },
+      "te": {
+        "title": "ఆర్గానిక్ ఫార్మ్ & సాయిల్ సూపర్‌వైజర్",
+        "description": "రైతులకు నేల పిహెచ్ పరీక్షలు, వర్మీ కంపోస్ట్, జీవ ఎరువులు మరియు బిందు సేద్యం ద్వారా సేంద్రీయ వ్యవసాయంలో మార్గదర్శకత్వం అందిస్తారు.",
+        "job_responsibilities": "మట్టి నమూనాల సేకరణ, డ్రిప్ పైపుల నిర్వహణ, సహజ పురుగుమందుల తయారీ మరియు PGS-ఇండియా ధృవీకరణ సహాయం."
+      },
+      "hi": {
+        "title": "जैविक खेती और मृदा पर्यवेक्षक",
+        "description": "किसान समूहों को मृदा स्वास्थ्य परीक्षण, वर्मीकम्पोस्ट, जैव-उर्वरक और ड्रिप सिंचाई के माध्यम से जैविक खेती में मार्गदर्शन करता है।",
+        "job_responsibilities": "मिट्टी के नमूने जांचना, केंचुआ खाद उत्पादन, ड्रिप सिंचाई देखरेख और पीजीएस-इंडिया जैविक प्रमाणीकरण में सहायता।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000003",
+    "slug": "ev-two-wheeler-specialist",
+    "name": "EV Two-Wheeler Service Specialist",
+    "category": "automotive",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹20,000 - ₹32,000 / month",
+    "training_duration": "6 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th_standard",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th Pass + ITI Motor Mechanic",
+        "Valid verification document or trade certification where required"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "EV Diagnostic Scanner",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Battery Management Systems",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Multimeter Testing",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Problem Solving",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "engineering",
+      "automotive",
+      "mechanics",
+      "electronics",
+      "ev",
+      "trades",
+      "practical_trades"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert",
+      "driving_license"
+    ],
+    "translations": {
+      "en": {
+        "title": "EV Two-Wheeler Service Specialist",
+        "description": "Diagnoses, services, and repairs electric scooters, BLDC hub motors, lithium-ion battery packs, and regenerative controllers.",
+        "job_responsibilities": "Running OBD fault diagnostics, checking Battery Management System (BMS) cell balance, replacing throttle/controller harnesses, and servicing brakes."
+      },
+      "te": {
+        "title": "ఈవీ టూ-వీలర్ సర్వీస్ స్పెషలిస్ట్ (EV Service Specialist)",
+        "description": "ఎలక్ట్రిక్ స్కూటర్లు, BLDC హబ్ మోటార్లు, లిథియం-అయాన్ బ్యాటరీ ప్యాక్‌లు మరియు కంట్రోలర్‌లను పరీక్షించి మరమ్మతు చేసే నిపుణుడు.",
+        "job_responsibilities": "OBD స్కానర్ ద్వారా లోపాలు గుర్తించడం, BMS బ్యాటరీ సెల్ వోల్టేజ్ తనిఖీ, మోటార్ కంట్రోలర్ వైరింగ్ మరియు సర్వీసింగ్ చేయడం."
+      },
+      "hi": {
+        "title": "ईवी टू-व्हीलर सर्विस विशेषज्ञ (EV Service Specialist)",
+        "description": "इलेक्ट्रिक स्कूटर, बीएलडीसी मोटर, लिथियम-आयन बैटरी पैक और मोटर कंट्रोलर की जांच और मरम्मत करता है।",
+        "job_responsibilities": "ओबीडी स्कैनर से फॉल्ट कोड जांचना, बैटरी मैनेजमेंट सिस्टम (BMS) संतुलन देखना, कंट्रोलर वायरिंग और सर्विसिंग करना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000004",
+    "slug": "rural-health-facilitator",
+    "name": "Rural Community Health Facilitator",
+    "category": "healthcare",
+    "growth_demand": "steady",
+    "estimated_salary_range": "₹15,000 - ₹24,000 / month",
+    "training_duration": "6 Months",
+    "required_education": "12th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "12th_standard",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 12th Pass (Any Stream)",
+        "Valid verification document or trade certification where required"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Patient Vitals Recording",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "First Aid & Patient Care",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Customer Communication",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Record Keeping & Documentation",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "healthcare",
+      "medical",
+      "health",
+      "social_work",
+      "wellness"
+    ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Biology / Life Sciences",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "first_aid",
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Rural Community Health Facilitator",
+        "description": "Supports primary health centers and village wellness clinics with vitals screening, immunization outreach, maternal care tracking, and telemedicine.",
+        "job_responsibilities": "Recording blood pressure, blood sugar, and body temperature, updating ABHA digital health cards, assisting ANMs, and running village hygiene awareness camps."
+      },
+      "te": {
+        "title": "గ్రామీణ కమ్యూనిటీ హెల్త్ ఫెసిలిటేటర్",
+        "description": "గ్రామ ఆరోగ్య కేంద్రాలు మరియు ప్రాథమిక ఆరోగ్య కేంద్రాలలో రక్తపోటు, షుగర్ పరీక్షలు, టీకాల కార్యక్రమం మరియు టెలిమెడిసిన్ సేవల్లో సహాయం చేస్తుంది.",
+        "job_responsibilities": "రోగుల వైటల్స్ (BP, పల్స్, గ్లూకోజ్) నమోదు చేయడం, ABHA హెల్త్ కార్డుల అప్‌డేట్, గర్భిణీ స్త్రీలకు మరియు పిల్లలకు ఆరోగ్య అవగాహన కల్పించడం."
+      },
+      "hi": {
+        "title": "ग्रामीण सामुदायिक स्वास्थ्य सहायक",
+        "description": "ग्रामीण स्वास्थ्य केंद्रों में प्राथमिक जांच, टीकाकरण अभियान, मातृ एवं शिशु स्वास्थ्य रिकॉर्ड और टेलीमेडिसिन सेवाओं में सहायता करता है।",
+        "job_responsibilities": "बीपी, शुगर और तापमान जांचना, आयुष्मान भारत डिजिटल हेल्थ कार्ड (ABHA) अपडेट करना, और ग्रामीण स्वास्थ्य शिविरों का समन्वय करना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000005",
+    "slug": "csc-digital-operator",
+    "name": "Village CSC Digital Services Operator",
+    "category": "digital_services",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹15,000 - ₹26,000 / month",
+    "training_duration": "2 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th_standard",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th / 12th Pass",
+        "Valid verification document or trade certification where required"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Digital Data Entry",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Record Keeping & Documentation",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Customer Communication",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "technology",
+      "digital_services",
+      "business",
+      "government_services",
+      "entrepreneurship"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Commerce & Accountancy",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc",
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Village CSC Digital Services Operator",
+        "description": "Delivers e-Governance, banking, passport, PAN, Aadhaar update, PM-KISAN, and insurance certificates to rural citizens via Common Service Centres.",
+        "job_responsibilities": "Operating DigiSeva portals, biometric DigiPay cash withdrawals, scanning/uploading citizen forms, utility bill payments, and railway ticketing."
+      },
+      "te": {
+        "title": "విలేజ్ సిఎస్సి డిజిటల్ సర్వీసెస్ ఆపరేటర్",
+        "description": "గ్రామ కామన్ సర్వీస్ సెంటర్ (CSC / మీ-సేవ) ద్వారా పౌరులకు ఆధార్, పాన్ కార్డు, కుల/ఆదాయ ధృవీకరణ పత్రాలు, PM-KISAN మరియు బ్యాంకింగ్ సేవలు అందిస్తారు.",
+        "job_responsibilities": "డిజిసేవా పోర్టల్ నిర్వహణ, బయోమెట్రిక్ బ్యాంకింగ్ లావాదేవీలు, దరఖాస్తుల స్కానింగ్, విద్యుత్ బిల్లుల చెల్లింపు మరియు రైల్వే టికెట్ బుకింగ్."
+      },
+      "hi": {
+        "title": "ग्रामीण सीएससी डिजिटल सेवा ऑपरेटर (VLE)",
+        "description": "कॉमन सर्विस सेंटर (जन सेवा केंद्र) के माध्यम से ग्रामीण नागरिकों को ई-गवर्नेंस, बैंकिंग, पैन कार्ड, प्रमाण-पत्र और सरकारी योजनाओं की सेवाएं देता है।",
+        "job_responsibilities": "डिजिटल सेवा पोर्टल चलाना, डिजीपे से आधार बैंकिंग, दस्तावेज़ स्कैनिंग, आय/निवास प्रमाण पत्र आवेदन और ऑनलाइन बिल भुगतान।"
+      }
+    }
+  },
+  {
     "id": "a1000000-0000-0000-0000-000000000006",
     "slug": "frontend-developer",
     "name": "Frontend Developer",
@@ -60,23 +492,42 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "programming",
+      "design",
+      "software",
+      "web"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Frontend Developer",
-        "description": "Builds interactive, user-facing web and mobile browser experiences using HTML, CSS, JavaScript, and React."
+        "description": "Builds interactive, user-facing web and mobile browser experiences using HTML, CSS, JavaScript, and React.",
+        "job_responsibilities": "Translating UI wireframes into responsive web pages, integrating backend REST APIs, optimizing mobile performance, and testing browser compatibility."
       },
       "te": {
         "title": "ఫ్రంటెండ్ డెవలపర్ (Frontend Developer)",
-        "description": "హెచ్‌టిఎమ్‌ఎల్ (HTML), సిఎస్‌ఎస్ (CSS), జావాస్క్రిప్ట్ మరియు రియాక్ట్ ఉపయోగించి ఆకర్షణీయమైన వెబ్‌సైట్లు మరియు మొబైల్ వెబ్ ఇంటర్‌ఫేస్‌లను రూపొందించే నిపుణుడు."
+        "description": "హెచ్‌టిఎమ్‌ఎల్ (HTML), సిఎస్‌ఎస్ (CSS), జావాస్క్రిప్ట్ మరియు రియాక్ట్ ఉపయోగించి ఆకర్షణీయమైన వెబ్‌సైట్లు మరియు మొబైల్ వెబ్ ఇంటర్‌ఫేస్‌లను రూపొందించే నిపుణుడు.",
+        "job_responsibilities": "UI డిజైన్‌లను రెస్పాన్సివ్ వెబ్ పేజీలుగా మార్చడం, బ్యాకెండ్ API లను అనుసంధానించడం మరియు మొబైల్ పనితీరును వేగవంతం చేయడం."
       },
       "hi": {
         "title": "फ्रंटएंड डेवलपर (Frontend Developer)",
-        "description": "एचटीएमएल, सीएसएस, जावास्क्रिप्ट और रिएक्ट का उपयोग करके उपयोगकर्ता के अनुकूल वेबसाइटों और वेब अनुप्रयोगों का निर्माण करता है।"
+        "description": "एचटीएमएल, सीएसएस, जावास्क्रिप्ट और रिएक्ट का उपयोग करके उपयोगकर्ता के अनुकूल वेबसाइटों और वेब अनुप्रयोगों का निर्माण करता है।",
+        "job_responsibilities": "यूआई वायरफ्रेम को रिस्पॉन्सिव वेब पेजों में बदलना, बैकएंड एपीआई को कनेक्ट करना और सभी डिवाइसों पर स्मूथ परफॉर्मेंस सुनिश्चित करना।"
       }
     }
   },
@@ -141,23 +592,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
+      "technical",
+      "programming",
+      "software",
       "problem_solving"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Backend Developer",
-        "description": "Designs server architectures, secure business logic, and databases that power websites and mobile apps."
+        "description": "Designs server architectures, secure business logic, and databases that power websites and mobile apps.",
+        "job_responsibilities": "Writing RESTful microservices in Node.js/Python, designing PostgreSQL database schemas, implementing authentication, and optimizing database queries."
       },
       "te": {
         "title": "బ్యాకెండ్ డెవలపర్ (Backend Developer)",
-        "description": "వెబ్‌సైట్లు మరియు మొబైల్ యాప్‌ల వెనుక ఉండే సర్వర్ సిస్టమ్‌లు, డేటాబేస్‌లు మరియు సెక్యూరిటీ లాజిక్‌ను నిర్మించే నిపుణుడు."
+        "description": "వెబ్‌సైట్లు మరియు మొబైల్ యాప్‌ల వెనుక ఉండే సర్వర్ సిస్టమ్‌లు, డేటాబేస్‌లు మరియు సెక్యూరిటీ లాజిక్‌ను నిర్మించే నిపుణుడు.",
+        "job_responsibilities": "Node.js లేదా Python లలో REST API లను రూపొందించడం, PostgreSQL డేటాబేస్ పట్టికలను డిజైన్ చేయడం మరియు యూజర్ డేటా భద్రతను కాపాడటం."
       },
       "hi": {
         "title": "बैकएंड डेवलपर (Backend Developer)",
-        "description": "वेबसाइटों और ऐप्स को शक्ति देने वाले सर्वर, डेटाबेस और व्यावसायिक तर्क (Business Logic) का निर्माण और रखरखाव करता है।"
+        "description": "वेबसाइटों और ऐप्स को शक्ति देने वाले सर्वर, डेटाबेस और व्यावसायिक तर्क (Business Logic) का निर्माण और रखरखाव करता है।",
+        "job_responsibilities": "Node.js या Python में REST API लिखना, PostgreSQL डेटाबेस स्कीमा बनाना, ऑथेंटिकेशन लागू करना और सर्वर स्पीड को तेज करना।"
       }
     }
   },
@@ -221,23 +688,39 @@
       }
     ],
     "recommended_skills": [],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "programming",
+      "software",
+      "design"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Full Stack Developer",
-        "description": "End-to-end software creator proficient in both frontend user interfaces and backend server architecture."
+        "description": "End-to-end software creator proficient in both frontend user interfaces and backend server architecture.",
+        "job_responsibilities": "Developing full web apps from React frontend to Node.js backend, managing databases, deploying to cloud servers, and maintaining systems."
       },
       "te": {
         "title": "ఫుల్ స్టాక్ డెవలపర్ (Full Stack Developer)",
-        "description": "ఫ్రంటెండ్ మరియు బ్యాకెండ్ రెండింటినీ సమగ్రంగా అభివృద్ధి చేయగల పూర్తి స్థాయి సాఫ్ట్‌వేర్ నిపుణుడు."
+        "description": "ఫ్రంటెండ్ మరియు బ్యాకెండ్ రెండింటినీ సమగ్రంగా అభివృద్ధి చేయగల పూర్తి స్థాయి సాఫ్ట్‌వేర్ నిపుణుడు.",
+        "job_responsibilities": "పూర్తి స్థాయి వెబ్ యాప్‌లను నిర్మించడం, రియాక్ట్ యూజర్ ఇంటర్‌ఫేస్ మరియు నోడ్ బ్యాకెండ్ సర్వర్లను సమన్వయం చేయడం, క్లౌడ్‌లో హోస్ట్ చేయడం."
       },
       "hi": {
         "title": "फुल स्टैक डेवलपर (Full Stack Developer)",
-        "description": "फ्रंटएंड यूजर इंटरफेस और बैकएंड सर्वर दोनों में माहिर संपूर्ण सॉफ्टवेयर निर्माता।"
+        "description": "फ्रंटएंड यूजर इंटरफेस और बैकएंड सर्वर दोनों में माहिर संपूर्ण सॉफ्टवेयर निर्माता।",
+        "job_responsibilities": "रिएक्ट फ्रंटएंड से लेकर नोड बैकएंड तक संपूर्ण वेब एप्लिकेशन बनाना, डेटाबेस संभालना और क्लाउड पर तैनात करना।"
       }
     }
   },
@@ -297,23 +780,40 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "programming",
+      "software",
+      "engineering"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Software Engineer",
-        "description": "Applies rigorous engineering principles, data structures, and algorithms to develop reliable, scalable software applications."
+        "description": "Applies rigorous engineering principles, data structures, and algorithms to develop reliable, scalable software applications.",
+        "job_responsibilities": "Designing core software algorithms, writing unit and integration tests, collaborating in agile teams, and reviewing pull requests."
       },
       "te": {
         "title": "సాఫ్ట్‌వేర్ ఇంజనీర్ (Software Engineer)",
-        "description": "కంప్యూటర్ అల్గోరిథంలు, డేటా స్ట్రక్చర్స్ మరియు ఇంజనీరింగ్ సూత్రాలను ఉపయోగించి పెద్ద ఎత్తున పనిచేసే సాఫ్ట్‌వేర్ ప్రోగ్రామ్‌లను అభివృద్ధి చేసే నిపుణుడు."
+        "description": "కంప్యూటర్ అల్గోరిథంలు, డేటా స్ట్రక్చర్స్ మరియు ఇంజనీరింగ్ సూత్రాలను ఉపయోగించి పెద్ద ఎత్తున పనిచేసే సాఫ్ట్‌వేర్ ప్రోగ్రామ్‌లను అభివృద్ధి చేసే నిపుణుడు.",
+        "job_responsibilities": "అల్గోరిథంలను డిజైన్ చేయడం, బగ్స్ సరిదిద్దడం, కోడ్ నాణ్యతా పరీక్షలు నిర్వహించడం మరియు టీమ్‌తో కలిసి పనిచేయడం."
       },
       "hi": {
         "title": "सॉफ्टवेयर इंजीनियर (Software Engineer)",
-        "description": "डेटा संरचनाओं और एल्गोरिदम के सिद्धांतों को लागू करके मजबूत और स्केलेबल सॉफ्टवेयर सिस्टम का निर्माण करता है।"
+        "description": "डेटा संरचनाओं और एल्गोरिदम के सिद्धांतों को लागू करके मजबूत और स्केलेबल सॉफ्टवेयर सिस्टम का निर्माण करता है।",
+        "job_responsibilities": "सॉफ्टवेयर आर्किटेक्चर डिजाइन करना, कुशल कोड लिखना, बग्स का निवारण करना और कोड रिव्यू करना।"
       }
     }
   },
@@ -373,23 +873,43 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "mathematics",
+      "business",
+      "data",
+      "analytics"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Mathematics",
+      "Computer Science / IT",
+      "Commerce & Accountancy"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Data Analyst",
-        "description": "Transforms raw numbers, customer records, and operational spreadsheets into actionable business insights using SQL, Excel, and Power BI."
+        "description": "Transforms raw numbers, customer records, and operational spreadsheets into actionable business insights using SQL, Excel, and Power BI.",
+        "job_responsibilities": "Writing SQL queries to extract data, cleaning datasets in Python/Excel, building visual dashboards, and communicating trends to stakeholders."
       },
       "te": {
         "title": "డేటా అనలిస్ట్ (Data Analyst)",
-        "description": "వ్యాపార సమాచారాన్ని, సంఖ్యలను విశ్లేషించి మేనేజ్‌మెంట్‌కు సరైన నిర్ణయాలు తీసుకోవడానికి నివేదికలు అందించే విశ్లేషకుడు."
+        "description": "వ్యాపార సమాచారాన్ని, సంఖ్యలను విశ్లేషించి మేనేజ్‌మెంట్‌కు సరైన నిర్ణయాలు తీసుకోవడానికి నివేదికలు అందించే విశ్లేషకుడు.",
+        "job_responsibilities": "ఎక్సెల్ మరియు SQL ద్వారా డేటాను శుద్ధి చేయడం, పవర్ బిఐ డాష్‌బోర్డులను రూపొందించడం మరియు ట్రెండ్స్‌ను గుర్తించడం."
       },
       "hi": {
         "title": "डेटा विश्लेषक (Data Analyst)",
-        "description": "व्यावसायिक निर्णय लेने के लिए कच्चे डेटा और स्प्रेडशीट को सार्थक अंतर्दृष्टि और विज़ुअल डैशबोर्ड में परिवर्तित करता है।"
+        "description": "व्यावसायिक निर्णय लेने के लिए कच्चे डेटा और स्प्रेडशीट को सार्थक अंतर्दृष्टि और विज़ुअल डैशबोर्ड में परिवर्तित करता है।",
+        "job_responsibilities": "डेटा निष्कर्षण के लिए SQL क्वेरी लिखना, एक्सेल में डेटा क्लीनिंग, पावर बीआई में चार्ट और रिपोर्ट तैयार करना।"
       }
     }
   },
@@ -444,23 +964,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "programming",
+      "mathematics",
+      "science",
+      "data"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Mathematics",
+      "Computer Science / IT",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Data Scientist",
-        "description": "Builds machine learning models, statistical predictors, and predictive AI systems from large datasets."
+        "description": "Builds machine learning models, statistical predictors, and predictive AI systems from large datasets.",
+        "job_responsibilities": "Training predictive models in Scikit-Learn/TensorFlow, feature engineering, mathematical optimization, and deploying model APIs."
       },
       "te": {
         "title": "డేటా సైంటిస్ట్ (Data Scientist)",
-        "description": "భారీ సమాచారం నుండి మెషిన్ లెర్నింగ్ మరియు ఆర్టిఫిషియల్ ఇంటెలిజెన్స్ (AI) మోడళ్లను నిర్మించి భవిష్యత్ ఫలితాలను అంచనా వేసే నిపుణుడు."
+        "description": "భారీ సమాచారం నుండి మెషిన్ లెర్నింగ్ మరియు ఆర్టిఫిషియల్ ఇంటెలిజెన్స్ (AI) మోడళ్లను నిర్మించి భవిష్యత్ ఫలితాలను అంచనా వేసే నిపుణుడు.",
+        "job_responsibilities": "ప్రిడిక్టివ్ అల్గోరిథంలను నిర్మించడం, గణాంక నమూనాలు రూపొందించడం మరియు AI సిస్టమ్‌లను అభివృద్ధి చేయడం."
       },
       "hi": {
         "title": "डेटा वैज्ञानिक (Data Scientist)",
-        "description": "जटिल डेटासेट से भविष्यवाणियां करने के लिए गणितीय मॉडल, मशीन लर्निंग और आर्टिफिशियल इंटेलिजेंस एल्गोरिदम विकसित करता है।"
+        "description": "जटिल डेटासेट से भविष्यवाणियां करने के लिए गणितीय मॉडल, मशीन लर्निंग और आर्टिफिशियल इंटेलिजेंस एल्गोरिदम विकसित करता है।",
+        "job_responsibilities": "मशीन लर्निंग मॉडल को प्रशिक्षित करना, डेटा प्रीप्रोसेसिंग, प्रेडिक्टिव एल्गोरिदम बनाना और परिणाम विश्लेषण।"
       }
     }
   },
@@ -515,23 +1053,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
+      "technical",
+      "cybersecurity",
+      "networking",
       "problem_solving"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Cybersecurity Analyst",
-        "description": "Safeguards computer networks, user data, and servers from malicious breaches, malware, phishing, and unauthorized intrusion."
+        "description": "Safeguards computer networks, user data, and servers from malicious breaches, malware, phishing, and unauthorized intrusion.",
+        "job_responsibilities": "Monitoring security logs (SIEM), conducting vulnerability scans, enforcing password and access policies, and responding to cyber incidents."
       },
       "te": {
         "title": "సైబర్ సెక్యూరిటీ అనలిస్ట్ (Cybersecurity Analyst)",
-        "description": "కంప్యూటర్ నెట్‌వర్క్‌లు, ప్రభుత్వ మరియు బ్యాంకింగ్ డేటాను సైబర్ దాడులు, హ్యాకర్ల నుండి రక్షించే భద్రతా నిపుణుడు."
+        "description": "కంప్యూటర్ నెట్‌వర్క్‌లు, ప్రభుత్వ మరియు బ్యాంకింగ్ డేటాను సైబర్ దాడులు, హ్యాకర్ల నుండి రక్షించే భద్రతా నిపుణుడు.",
+        "job_responsibilities": "నెట్‌వర్క్ సెక్యూరిటీని పర్యవేక్షించడం, హ్యాకింగ్ దాడులను అడ్డుకోవడం, భద్రతా నియమాలను అమలు చేయడం."
       },
       "hi": {
         "title": "साइबर सुरक्षा विश्लेषक (Cybersecurity Analyst)",
-        "description": "कंप्यूटर नेटवर्क, डेटा और सर्वरों को हैकर्स, वायरस और अनधिकृत साइबर हमलों से सुरक्षित रखता है।"
+        "description": "कंप्यूटर नेटवर्क, डेटा और सर्वरों को हैकर्स, वायरस और अनधिकृत साइबर हमलों से सुरक्षित रखता है।",
+        "job_responsibilities": "नेटवर्क ट्रैफिक की निगरानी, सुरक्षा कमियों की जांच, फायरवॉल प्रबंधन और साइबर घटनाओं का त्वरित समाधान।"
       }
     }
   },
@@ -586,23 +1140,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "cloud",
+      "networking",
+      "software"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Cloud Support Associate",
-        "description": "Maintains, provisions, and troubleshoots cloud server instances, virtual networks, and databases on AWS, Azure, or Google Cloud."
+        "description": "Maintains, provisions, and troubleshoots cloud server instances, virtual networks, and databases on AWS, Azure, or Google Cloud.",
+        "job_responsibilities": "Deploying virtual machines, configuring storage buckets, monitoring server health alerts, and providing technical support to enterprise teams."
       },
       "te": {
         "title": "క్లౌడ్ సపోర్ట్ అసోసియేట్ (Cloud Support Associate)",
-        "description": "AWS, Azure వంటి క్లౌడ్ ప్లాట్‌ఫారమ్‌లలో వర్చువల్ సర్వర్లు, డేటా స్టోరేజ్ మరియు నెట్‌వర్క్ సమస్యలను పరిష్కరించే నిపుణుడు."
+        "description": "AWS, Azure వంటి క్లౌడ్ ప్లాట్‌ఫారమ్‌లలో వర్చువల్ సర్వర్లు, డేటా స్టోరేజ్ మరియు నెట్‌వర్క్ సమస్యలను పరిష్కరించే నిపుణుడు.",
+        "job_responsibilities": "క్లౌడ్ సర్వర్లను కాన్ఫిగర్ చేయడం, బ్యాకప్‌లు నిర్వహించడం, సిస్టమ్ సమస్యలను వేగంగా పరిష్కరించడం."
       },
       "hi": {
         "title": "क्लाउड सपोर्ट एसोसिएट (Cloud Support Associate)",
-        "description": "AWS, Azure या Google Cloud पर वर्चुअल सर्वर, डेटा स्टोरेज और नेटवर्क का प्रबंधन और तकनीकी समस्याओं का समाधान करता है।"
+        "description": "AWS, Azure या Google Cloud पर वर्चुअल सर्वर, डेटा स्टोरेज और नेटवर्क का प्रबंधन और तकनीकी समस्याओं का समाधान करता है।",
+        "job_responsibilities": "वर्चुअल मशीनें तैनात करना, क्लाउड स्टोरेज कॉन्फ़िगर करना, सिस्टम अलर्ट की निगरानी और तकनीकी सहायता प्रदान करना।"
       }
     }
   },
@@ -657,23 +1229,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "programming",
+      "cloud",
+      "software"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "DevOps Engineer",
-        "description": "Bridges software development and IT operations through automated CI/CD pipelines, containerization (Docker), and cloud infrastructure."
+        "description": "Bridges software development and IT operations through automated CI/CD pipelines, containerization (Docker), and cloud infrastructure.",
+        "job_responsibilities": "Automating build and release pipelines, managing Docker containers, configuring Kubernetes clusters, and monitoring uptime."
       },
       "te": {
         "title": "డెవ్‌ఆప్స్ ఇంజనీర్ (DevOps Engineer)",
-        "description": "సాఫ్ట్‌వేర్ అభివృద్ధి మరియు సర్వర్ కార్యకలాపాలను ఆటోమేటెడ్ పైప్‌లైన్లు మరియు క్లౌడ్ టూల్స్ ద్వారా అనుసంధానించే నిపుణుడు."
+        "description": "సాఫ్ట్‌వేర్ అభివృద్ధి మరియు సర్వర్ కార్యకలాపాలను ఆటోమేటెడ్ పైప్‌లైన్లు మరియు క్లౌడ్ టూల్స్ ద్వారా అనుసంధానించే నిపుణుడు.",
+        "job_responsibilities": "ఆటోమేటెడ్ CI/CD పైప్‌లైన్లను రూపొందించడం, డాకర్ కంటైనర్లను నిర్వహించడం, సర్వర్ డౌన్‌టైమ్ లేకుండా చూడటం."
       },
       "hi": {
         "title": "डेवऑप्स इंजीनियर (DevOps Engineer)",
-        "description": "स्वचालित सीआई/सीडी पाइपलाइन और कंटेनर तकनीक (Docker) के माध्यम से सॉफ्टवेयर डेवलपमेंट और आईटी ऑपरेशन्स को जोड़ता है।"
+        "description": "स्वचालित सीआई/सीडी पाइपलाइन और कंटेनर तकनीक (Docker) के माध्यम से सॉफ्टवेयर डेवलपमेंट और आईटी ऑपरेशन्स को जोड़ता है।",
+        "job_responsibilities": "सॉफ्टवेयर रिलीज पाइपलाइन को स्वचालित करना, डॉकर कंटेनरों का प्रबंधन, सर्वर स्थिरता और मॉनिटरिंग।"
       }
     }
   },
@@ -728,23 +1316,40 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
       "technology",
-      "problem_solving"
+      "technical",
+      "programming",
+      "design",
+      "software",
+      "mobile"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "Mathematics"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Mobile Application Developer",
-        "description": "Creates native and cross-platform smartphone applications for Android and iOS devices using React Native, Java, or Flutter."
+        "description": "Creates native and cross-platform smartphone applications for Android and iOS devices using React Native, Java, or Flutter.",
+        "job_responsibilities": "Writing clean mobile code, integrating camera and location hardware, managing offline state, and publishing apps to Google Play Store."
       },
       "te": {
         "title": "మొబైల్ యాప్ డెవలపర్ (Mobile Application Developer)",
-        "description": "ఆండ్రాయిడ్ మరియు ఐఓఎస్ స్మార్ట్‌ఫోన్ల కోసం సులభంగా పనిచేసే మొబైల్ అప్లికేషన్లను రూపొందించే నిపుణుడు."
+        "description": "ఆండ్రాయిడ్ మరియు ఐఓఎస్ స్మార్ట్‌ఫోన్ల కోసం సులభంగా పనిచేసే మొబైల్ అప్లికేషన్లను రూపొందించే నిపుణుడు.",
+        "job_responsibilities": "మొబైల్ స్క్రీన్లను డిజైన్ చేయడం, ఆఫ్‌లైన్ డేటా స్టోరేజ్ అనుసంధానించడం మరియు గూగుల్ ప్లే స్టోర్‌లో యాప్‌లను పబ్లిష్ చేయడం."
       },
       "hi": {
         "title": "मोबाइल ऐप डेवलपर (Mobile Application Developer)",
-        "description": "स्मार्टफोन के लिए एंड्रॉइड और आईओएस प्लेटफॉर्म पर उच्च गुणवत्ता वाले मोबाइल ऐप का निर्माण करता है।"
+        "description": "स्मार्टफोन के लिए एंड्रॉइड और आईओएस प्लेटफॉर्म पर उच्च गुणवत्ता वाले मोबाइल ऐप का निर्माण करता है।",
+        "job_responsibilities": "मोबाइल यूआई स्क्रीन बनाना, फोन हार्डवेयर (कैमरा, जीपीएस) कनेक्ट करना और प्ले स्टोर पर ऐप रिलीज करना।"
       }
     }
   },
@@ -799,23 +1404,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
-      "technical",
+    "relevant_interests": [
+      "design",
+      "creativity",
       "technology",
-      "problem_solving"
+      "media",
+      "ui_ux"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "flexible",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "UI/UX Designer",
-        "description": "Researches user needs and crafts beautiful, intuitive digital visual interfaces, design systems, and wireframes."
+        "description": "Researches user needs and crafts beautiful, intuitive digital visual interfaces, design systems, and wireframes.",
+        "job_responsibilities": "Conducting user research interviews, creating wireframes and interactive prototypes in Figma, and designing design systems."
       },
       "te": {
         "title": "యుఐ/యుఎక్స్ డిజైనర్ (UI/UX Designer)",
-        "description": "డిజిటల్ వెబ్‌సైట్లు మరియు మొబైల్ యాప్‌లను ప్రజలు సులభంగా అర్థం చేసుకునేలా ఆకర్షణీయమైన స్క్రీన్‌లను డిజైన్ చేసే కళాకారుడు/నిపుణుడు."
+        "description": "డిజిటల్ వెబ్‌సైట్లు మరియు మొబైల్ యాప్‌లను ప్రజలు సులభంగా అర్థం చేసుకునేలా ఆకర్షణీయమైన స్క్రీన్‌లను డిజైన్ చేసే కళాకారుడు/నిపుణుడు.",
+        "job_responsibilities": "వినియోగదారుల అవసరాలను పరిశోధించడం, ఫిగ్మా (Figma) లో వైర్‌ఫ్రేమ్‌లు మరియు ప్రోటోటైప్‌లు తయారు చేయడం."
       },
       "hi": {
         "title": "यूआई/यूएक्स डिज़ाइनर (UI/UX Designer)",
-        "description": "वेबसाइटों और मोबाइल एप्लिकेशन के लिए उपयोगकर्ता के अनुकूल, सुंदर और सहज दृश्य इंटरफेस और प्रोटोटाइप डिजाइन करता है।"
+        "description": "वेबसाइटों और मोबाइल एप्लिकेशन के लिए उपयोगकर्ता के अनुकूल, सुंदर और सहज दृश्य इंटरफेस और प्रोटोटाइप डिजाइन करता है।",
+        "job_responsibilities": "यूजर रिसर्च करना, फिग्मा में वायरफ्रेम और प्रोटोटाइप बनाना, रंग और टाइपोग्राफी के दिशानिर्देश तय करना।"
       }
     }
   },
@@ -870,23 +1493,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "business",
-      "technology",
-      "problem_solving"
+      "design",
+      "creativity",
+      "marketing",
+      "technology"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "flexible",
+    "relevant_subjects": [
+      "Commerce & Accountancy",
+      "Computer Science / IT"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Digital Marketing Specialist",
-        "description": "Promotes products, brands, and local services across search engines, social media platforms, email, and YouTube."
+        "description": "Promotes products, brands, and local services across search engines, social media platforms, email, and YouTube.",
+        "job_responsibilities": "Executing SEO optimization, managing Meta & Google ad campaigns, tracking conversions via Google Analytics, and content marketing."
       },
       "te": {
         "title": "డిజిటల్ మార్కెటింగ్ స్పెషలిస్ట్ (Digital Marketing Specialist)",
-        "description": "గూగుల్, యూట్యూబ్, సోషల్ మీడియా ద్వారా వ్యాపారాలు మరియు బ్రాండ్లను ప్రచారం చేసి కస్టమర్లను ఆకర్షించే నిపుణుడు."
+        "description": "గూగుల్, యూట్యూబ్, సోషల్ మీడియా ద్వారా వ్యాపారాలు మరియు బ్రాండ్లను ప్రచారం చేసి కస్టమర్లను ఆకర్షించే నిపుణుడు.",
+        "job_responsibilities": "సెర్చ్ ఇంజిన్ ఆప్టిమైజేషన్ (SEO), ఫేస్‌బుక్/ఇన్‌స్టాగ్రామ్ ప్రకటనలు నడపడం, కంటెంట్ తయారీ మరియు అనలిటిక్స్ పర్యవేక్షణ."
       },
       "hi": {
         "title": "डिजिटल मार्केटिंग विशेषज्ञ (Digital Marketing Specialist)",
-        "description": "सर्च इंजन, सोशल मीडिया, यूट्यूब और विज्ञापनों के माध्यम से उत्पादों और सेवाओं का ऑनलाइन प्रचार और बिक्री बढ़ाता है।"
+        "description": "सर्च इंजन, सोशल मीडिया, यूट्यूब और विज्ञापनों के माध्यम से उत्पादों और सेवाओं का ऑनलाइन प्रचार और बिक्री बढ़ाता है।",
+        "job_responsibilities": "एसईओ (SEO) रणनीतियां बनाना, सोशल मीडिया विज्ञापन चलाना, गूगल एनालिटिक्स द्वारा डेटा ट्रैक करना और ब्रांडिंग।"
       }
     }
   },
@@ -936,23 +1577,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "business",
-      "technology",
-      "problem_solving"
+      "finance",
+      "accounting",
+      "mathematics"
+    ],
+    "preferred_work_environment": [
+      "office_desk"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Commerce & Accountancy",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Accountant",
-        "description": "Maintains verified financial records, prepares balance sheets, manages GST/tax filings, and audits company ledgers."
+        "description": "Maintains verified financial records, prepares balance sheets, manages GST/tax filings, and audits company ledgers.",
+        "job_responsibilities": "Recording daily vouchers in Tally Prime, filing monthly GST returns, reconciling bank statements, and preparing profit-loss accounts."
       },
       "te": {
         "title": "అకౌంటెంట్ (Accountant)",
-        "description": "వ్యాపార లావాదేవీల లెక్కలను రాయడం, జీఎస్టీ (GST) రిటర్న్స్ ఫైల్ చేయడం మరియు బ్యాలెన్స్ షీట్లను తయారు చేసే నిపుణుడు."
+        "description": "వ్యాపార లావాదేవీల లెక్కలను రాయడం, జీఎస్టీ (GST) రిటర్న్స్ ఫైల్ చేయడం మరియు బ్యాలెన్స్ షీట్లను తయారు చేసే నిపుణుడు.",
+        "job_responsibilities": "ట్యాలీ ప్రైమ్ (Tally) లో రికార్డులు రాయడం, జీఎస్టీ మరియు పన్ను ఫైలింగ్ నిర్వహించడం, బ్యాంకు ఖాతాల రికన్సిలియేషన్."
       },
       "hi": {
         "title": "लेखाकार (Accountant)",
-        "description": "वित्तीय रिकॉर्ड का रखरखाव, बैलेंस शीट की तैयारी, जीएसटी व टैक्स फाइलिंग और कंपनी के खातों का ऑडिट करता है।"
+        "description": "वित्तीय रिकॉर्ड का रखरखाव, बैलेंस शीट की तैयारी, जीएसटी व टैक्स फाइलिंग और कंपनी के खातों का ऑडिट करता है।",
+        "job_responsibilities": "टैली में दैनिक प्रविष्टियां दर्ज करना, जीएसटी रिटर्न दाखिल करना, बैंक समाधान और लाभ-हानि खाते तैयार करना।"
       }
     }
   },
@@ -1007,23 +1664,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "business",
-      "technology",
-      "problem_solving"
+      "finance",
+      "mathematics",
+      "technology"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Commerce & Accountancy",
+      "Mathematics",
+      "Computer Science / IT"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Business Analyst",
-        "description": "Analyzes organizational processes, documents technical requirements, and bridges corporate management with software engineering teams."
+        "description": "Analyzes organizational processes, documents technical requirements, and bridges corporate management with software engineering teams.",
+        "job_responsibilities": "Gathering business requirements from clients, drafting Functional Requirement Documents (FRDs), modeling process workflows, and verifying acceptance criteria."
       },
       "te": {
         "title": "బిజినెస్ అనలిస్ట్ (Business Analyst)",
-        "description": "వ్యాపార అవసరాలను అర్థం చేసుకుని, వాటికి అనుగుణంగా సాంకేతిక సాఫ్ట్‌వేర్ టీమ్‌లకు మార్గదర్శనం చేసే వ్యూహాత్మక విశ్లేషకుడు."
+        "description": "వ్యాపార అవసరాలను అర్థం చేసుకుని, వాటికి అనుగుణంగా సాంకేతిక సాఫ్ట్‌వేర్ టీమ్‌లకు మార్గదర్శనం చేసే వ్యూహాత్మక విశ్లేషకుడు.",
+        "job_responsibilities": "క్లయింట్ల నుండి అవసరాలను సేకరించడం, వర్క్‌ఫ్లో చార్ట్‌లు గీయడం, సాఫ్ట్‌వేర్ ఫీచర్ల రూపకల్పనలో సహాయపడటం."
       },
       "hi": {
         "title": "बिजनेस एनालिस्ट (Business Analyst)",
-        "description": "व्यावसायिक प्रक्रियाओं का विश्लेषण करता है और क्लाइंट की जरूरतों को तकनीकी सॉफ्टवेयर टीम के लिए विस्तृत आवश्यकताओं में बदलता है।"
+        "description": "व्यावसायिक प्रक्रियाओं का विश्लेषण करता है और क्लाइंट की जरूरतों को तकनीकी सॉफ्टवेयर टीम के लिए विस्तृत आवश्यकताओं में बदलता है।",
+        "job_responsibilities": "क्लाइंट आवश्यकताओं को एकत्र करना, बिजनेस फ्लोचार्ट बनाना, डेटा मॉडलिंग और एजाइल स्प्रिंट में समन्वय।"
       }
     }
   },
@@ -1072,23 +1745,37 @@
       }
     ],
     "recommended_skills": [],
-    "matching_interests": [
+    "relevant_interests": [
       "government_services",
-      "technology",
-      "problem_solving"
+      "social_work",
+      "public_administration"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Social Studies / History",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Government Administrative Services",
-        "description": "Public administration officers recruited through APPSC/UPSC/SSC managing revenue, welfare schemes, district governance, and public services."
+        "description": "Public administration officers recruited through APPSC/UPSC/SSC managing revenue, welfare schemes, district governance, and public services.",
+        "job_responsibilities": "Executing government social welfare programs, supervising village secretariats/tahsildar offices, resolving citizen grievances, and maintaining law and order."
       },
       "te": {
         "title": "ప్రభుత్వ పరిపాలనా సేవలు (APPSC / UPSC / SSC)",
-        "description": "ప్రభుత్వ సంక్షేమ పథకాలను అమలు చేస్తూ, ప్రజా సమస్యలను పరిష్కరించే పరిపాలనా అధికారులు (గ్రూప్-1, గ్రూప్-2, సివిల్ సర్వీసెస్)."
+        "description": "ప్రభుత్వ సంక్షేమ పథకాలను అమలు చేస్తూ, ప్రజా సమస్యలను పరిష్కరించే పరిపాలనా అధికారులు (గ్రూప్-1, గ్రూప్-2, సివిల్ సర్వీసెస్).",
+        "job_responsibilities": "ప్రభుత్వ పథకాల అమలు, రెవెన్యూ మరియు మండల/జిల్లా పరిపాలన, పౌరుల అర్జీల పరిష్కారం మరియు అభివృద్ధి పనుల పర్యవేక్షణ."
       },
       "hi": {
         "title": "सरकारी प्रशासनिक सेवाएं (Civil & State Services)",
-        "description": "यूपीएससी/राज्य लोक सेवा आयोग (APPSC) द्वारा चयनित प्रशासनिक अधिकारी जो सरकारी योजनाओं, राजस्व और जन कल्याण का प्रबंधन करते हैं।"
+        "description": "यूपीएससी/राज्य लोक सेवा आयोग (APPSC) द्वारा चयनित प्रशासनिक अधिकारी जो सरकारी योजनाओं, राजस्व और जन कल्याण का प्रबंधन करते हैं।",
+        "job_responsibilities": "सरकारी सामाजिक योजनाओं का क्रियान्वयन, ब्लॉक और जिला प्रशासन का संचालन, नागरिक शिकायतों का निवारण।"
       }
     }
   },
@@ -1138,23 +1825,40 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "education",
-      "technology",
-      "problem_solving"
+      "teaching",
+      "social_work",
+      "creativity"
     ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Social Studies / History",
+      "Mathematics",
+      "Biology / Life Sciences",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Teacher / Educator",
-        "description": "Educates school and college students, designs instructional lesson plans, and nurtures foundational literacy, numeracy, and character."
+        "description": "Educates school and college students, designs instructional lesson plans, and nurtures foundational literacy, numeracy, and character.",
+        "job_responsibilities": "Conducting classroom lessons, grading assessments, organizing parent-teacher meetings, and adapting modern digital teaching tools."
       },
       "te": {
         "title": "ఉపాధ్యాయుడు / అధ్యాపకుడు (Teacher / Educator)",
-        "description": "పాఠశాల విద్యార్థులకు జ్ఞానాన్ని, క్రమశిక్షణను అందిస్తూ వారి బంగారు భవిష్యత్తుకు మార్గదర్శకంగా నిలిచే ఉపాధ్యాయ వృత్తి."
+        "description": "పాఠశాల విద్యార్థులకు జ్ఞానాన్ని, క్రమశిక్షణను అందిస్తూ వారి బంగారు భవిష్యత్తుకు మార్గదర్శకంగా నిలిచే ఉపాధ్యాయ వృత్తి.",
+        "job_responsibilities": "పాఠ్యాంశాలను బోధించడం, విద్యార్థుల ప్రతిభను అంచనా వేయడం, పరీక్షల నిర్వహణ మరియు మార్గదర్శకత్వం అందించడం."
       },
       "hi": {
         "title": "शिक्षक / अध्यापक (Teacher / Educator)",
-        "description": "छात्रों को विभिन्न विषयों में गुणवत्तापूर्ण शिक्षा प्रदान करता है, पाठ योजनाएं बनाता है और उनके सर्वांगीण विकास में मार्गदर्शन करता है।"
+        "description": "छात्रों को विभिन्न विषयों में गुणवत्तापूर्ण शिक्षा प्रदान करता है, पाठ योजनाएं बनाता है और उनके सर्वांगीण विकास में मार्गदर्शन करता है।",
+        "job_responsibilities": "कक्षा शिक्षण, पाठ योजना बनाना, परीक्षाओं का मूल्यांकन करना और अभिभावक-शिक्षक संवाद।"
       }
     }
   },
@@ -1204,23 +1908,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "business",
-      "technology",
-      "problem_solving"
+      "finance",
+      "banking",
+      "mathematics"
+    ],
+    "preferred_work_environment": [
+      "office_desk"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Commerce & Accountancy",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Banking Professional (IBPS / SBI Clerk & PO)",
-        "description": "Manages financial transactions, customer loans, credit verification, savings accounts, and digital banking operations in commercial and rural banks."
+        "description": "Manages financial transactions, customer loans, credit verification, savings accounts, and digital banking operations in commercial and rural banks.",
+        "job_responsibilities": "Customer service, cash and digital remittances, loan appraisal for agriculture and small businesses, and regulatory compliance."
       },
       "te": {
         "title": "బ్యాంకింగ్ ఉద్యోగి (IBPS / SBI Clerk & PO)",
-        "description": "వాణిజ్య మరియు గ్రామీణ బ్యాంకులలో ఆర్థిక లావాదేవీలు, డిపాజిట్లు, వ్యవసాయ మరియు వ్యాపార రుణాల మంజూరును నిర్వహించే అధికారి."
+        "description": "వాణిజ్య మరియు గ్రామీణ బ్యాంకులలో ఆర్థిక లావాదేవీలు, డిపాజిట్లు, వ్యవసాయ మరియు వ్యాపార రుణాల మంజూరును నిర్వహించే అధికారి.",
+        "job_responsibilities": "కస్టమర్ ఖాతాల నిర్వహణ, లోన్ డాక్యుమెంట్ల పరిశీలన, డిజిటల్ బ్యాంకింగ్ సేవల పర్యవేక్షణ మరియు సేవింగ్స్ ప్రోత్సాహం."
       },
       "hi": {
         "title": "बैंकिंग पेशेवर (IBPS / SBI बैंक अधिकारी व लिपिक)",
-        "description": "बैंकों में वित्तीय लेन-देन, ग्राहक ऋण, बचत खाते, फिक्स्ड डिपॉजिट और डिजिटल बैंकिंग सेवाओं का संचालन करता है।"
+        "description": "बैंकों में वित्तीय लेन-देन, ग्राहक ऋण, बचत खाते, फिक्स्ड डिपॉजिट और डिजिटल बैंकिंग सेवाओं का संचालन करता है।",
+        "job_responsibilities": "ग्राहकों को बैंकिंग सेवाएं देना, कृषि व व्यवसाय ऋण का मूल्यांकन, नकद प्रबंधन और ऑडिट अनुपालन।"
       }
     }
   },
@@ -1270,94 +1990,38 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "agriculture",
       "modern_agriculture",
-      "technology",
-      "problem_solving"
+      "science",
+      "rural"
     ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Agriculture & Botany",
+      "Biology / Life Sciences"
+    ],
+    "helpful_certifications": [],
     "translations": {
       "en": {
         "title": "Agriculture Extension Worker / Village Agriculture Assistant",
-        "description": "Advises farmers at village level (such as Rythu Bharosa Kendras in AP) on crop selection, soil health, drip irrigation, pest remedies, and government subsidies."
+        "description": "Advises farmers at village level (such as Rythu Bharosa Kendras in AP) on crop selection, soil health, drip irrigation, pest remedies, and government subsidies.",
+        "job_responsibilities": "Conducting soil sample testing, recommending organic and bio-fertilizers, demonstrating smart farming methods, and registering farmers for PM-KISAN & e-crop."
       },
       "te": {
         "title": "గ్రామ వ్యవసాయ సహాయకుడు (Village Agriculture Assistant)",
-        "description": "రైతు భరోసా కేంద్రాల (RBK) ద్వారా రైతులకు నాణ్యమైన విత్తనాలు, ఎరువులు, భూసార పరీక్షలు మరియు ప్రభుత్వ సబ్సిడీలను అందించే వ్యవసాయ సలహాదారు."
+        "description": "రైతు భరోసా కేంద్రాల (RBK) ద్వారా రైతులకు నాణ్యమైన విత్తనాలు, ఎరువులు, భూసార పరీక్షలు మరియు ప్రభుత్వ సబ్సిడీలను అందించే వ్యవసాయ సలహాదారు.",
+        "job_responsibilities": "భూసార పరీక్షలు చేయడం, పంట తెగుళ్ల నివారణ సలహాలు ఇవ్వడం, ఈ-క్రాప్ బుకింగ్ చేయడం మరియు బిందు సేద్యాన్ని ప్రోత్సహించడం."
       },
       "hi": {
         "title": "कृषि विस्तार कार्यकर्ता (Agriculture Extension Worker)",
-        "description": "किसानों को उन्नत बीज, मिट्टी परीक्षण, जैविक खाद, ड्रिप सिंचाई और सरकारी सब्सिडी योजनाओं के बारे में तकनीकी सलाह देता है।"
-      }
-    }
-  },
-  {
-    "id": "a1000000-0000-0000-0000-000000000001",
-    "slug": "solar-technician",
-    "name": "Solar PV Technician",
-    "category": "renewable_energy",
-    "growth_demand": "high",
-    "estimated_salary_range": "₹18,000 - ₹32,000 / month (Field EPC / PM Surya Ghar installer)",
-    "training_duration": "3 to 6 Months",
-    "required_education": "10th_standard",
-    "eligibility_requirements": {
-      "min_education_level": "10th Pass + ITI (Electrician/Wireman) or Suryamitra Certified",
-      "allowed_streams": [
-        "any"
-      ],
-      "mandatory_rules": [
-        "Must meet minimum eligibility: 10th Pass + ITI (Electrician/Wireman) or Suryamitra Certified",
-        "Valid verification document or trade certification where required"
-      ],
-      "preferred_qualifications": [
-        "Prior hands-on vocational interest or relevant coursework"
-      ]
-    },
-    "required_skills": [
-      {
-        "name": "Solar Installation",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "Electrical Wiring",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "Electrical Fundamentals",
-        "importance": "required",
-        "weight": 1
-      }
-    ],
-    "recommended_skills": [
-      {
-        "name": "Problem Solving",
-        "importance": "recommended",
-        "weight": 0.6
-      },
-      {
-        "name": "Time Management",
-        "importance": "recommended",
-        "weight": 0.6
-      }
-    ],
-    "matching_interests": [
-      "renewable_energy",
-      "technology",
-      "problem_solving"
-    ],
-    "translations": {
-      "en": {
-        "title": "Solar PV Technician",
-        "description": "Installs, tests, and maintains rooftop solar panels, grid-tied inverters, and storage batteries under schemes like PM Surya Ghar."
-      },
-      "te": {
-        "title": "సోలార్ పివి టెక్నీషియన్ (Solar PV Systems Technician)",
-        "description": "పీఎం సూర్య ఘర్ పథకం క్రింద ఇళ్లపై మరియు వ్యవసాయ పంపులకు సోలార్ ప్యానెల్స్, ఇన్వర్టర్లు మరియు బ్యాటరీలను అమర్చి నిర్వహించే సాంకేతిక నిపుణుడు."
-      },
-      "hi": {
-        "title": "सोलर पीवी सिस्टम तकनीशियन (Solar PV Technician)",
-        "description": "पीएम सूर्य घर और कुसुम योजना के तहत घरों और खेतों में सोलर पैनल, इन्वर्टर और ग्रिड कनेक्शन स्थापित और मरम्मत करता है।"
+        "description": "किसानों को उन्नत बीज, मिट्टी परीक्षण, जैविक खाद, ड्रिप सिंचाई और सरकारी सब्सिडी योजनाओं के बारे में तकनीकी सलाह देता है।",
+        "job_responsibilities": "मिट्टी के नमूनों का परीक्षण, फसल रोगों का निदान, आधुनिक कृषि तकनीकों का प्रदर्शन और फसल बीमा पंजीकरण।"
       }
     }
   },
@@ -1369,9 +2033,9 @@
     "growth_demand": "steady",
     "estimated_salary_range": "₹16,000 - ₹30,000 / month (Domestic / DISCOM / Industrial)",
     "training_duration": "2 Years ITI or 6 Months Vocational",
-    "required_education": "10th_standard",
+    "required_education": "vocational_iti",
     "eligibility_requirements": {
-      "min_education_level": "10th Pass + ITI Electrician Trade Certificate",
+      "min_education_level": "ITI Electrician Certificate after 10th Pass",
       "allowed_streams": [
         "any"
       ],
@@ -1402,282 +2066,43 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
       "trades",
-      "technology",
-      "problem_solving"
+      "electrical",
+      "electronics",
+      "mechanics",
+      "practical_trades"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "flexible",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Mathematics",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Electrician",
-        "description": "Installs, inspects, and repairs electrical power cables, switchgear, domestic house wiring, transformers, and electrical appliances safely."
+        "description": "Installs, inspects, and repairs electrical power cables, switchgear, domestic house wiring, transformers, and electrical appliances safely.",
+        "job_responsibilities": "Reading electrical single-line diagrams, routing conduits, installing MCBs and distribution boards, troubleshooting short circuits, and maintaining electrical safety."
       },
       "te": {
         "title": "ఎలక్ట్రీషియన్ (Electrician)",
-        "description": "ఇళ్లు, పరిశ్రమలు మరియు విద్యుత్ బోర్డులలో (DISCOM) వైరింగ్, మీటర్లు, మోటార్లు మరియు ఎలక్ట్రికల్ పరికరాలను సురక్షితంగా అమర్చే సాంకేతిక నిపుణుడు."
+        "description": "ఇళ్లు, పరిశ్రమలు మరియు విద్యుత్ బోర్డులలో (DISCOM) వైరింగ్, మీటర్లు, మోటార్లు మరియు ఎలక్ట్రికల్ పరికరాలను సురక్షితంగా అమర్చే సాంకేతిక నిపుణుడు.",
+        "job_responsibilities": "హౌస్ వైరింగ్ చేయడం, MCB మరియు స్విచ్ బోర్డులు అమర్చడం, షార్ట్ సర్క్యూట్‌లను గుర్తించి బాగు చేయడం, ట్రాన్స్‌ఫార్మర్ల నిర్వహణ."
       },
       "hi": {
         "title": "इलेक्ट्रीशियन (Electrician)",
-        "description": "घरों, दुकानों और कारखानों में बिजली की तारों, स्विचबोर्ड, मोटर, ट्रांसफार्मर और उपकरणों की सुरक्षित स्थापना और मरम्मत करता है।"
-      }
-    }
-  },
-  {
-    "id": "a1000000-0000-0000-0000-000000000002",
-    "slug": "organic-farm-supervisor",
-    "name": "Organic Farm & Soil Supervisor",
-    "category": "modern_agriculture",
-    "growth_demand": "emerging",
-    "estimated_salary_range": "₹16,000 - ₹25,000 / month",
-    "training_duration": "4 months",
-    "required_education": "10th_standard",
-    "eligibility_requirements": {
-      "min_education_level": "10th_standard",
-      "allowed_streams": [
-        "any"
-      ],
-      "mandatory_rules": [
-        "Must meet minimum eligibility: 10th / 12th Pass",
-        "Valid verification document or trade certification where required"
-      ],
-      "preferred_qualifications": [
-        "Prior hands-on vocational interest or relevant coursework"
-      ]
-    },
-    "required_skills": [
-      {
-        "name": "Soil pH Testing",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "Drip Irrigation Maintenance",
-        "importance": "required",
-        "weight": 1
-      }
-    ],
-    "recommended_skills": [
-      {
-        "name": "Agriculture Fundamentals",
-        "importance": "recommended",
-        "weight": 0.6
-      },
-      {
-        "name": "Customer Communication",
-        "importance": "recommended",
-        "weight": 0.6
-      }
-    ],
-    "matching_interests": [
-      "agriculture",
-      "science",
-      "entrepreneurship"
-    ],
-    "translations": {
-      "en": {
-        "title": "Organic Farm & Soil Supervisor",
-        "description": "Guide farmer clusters in organic certification, bio-fertilizers, and drip irrigation optimization."
-      },
-      "te": {
-        "title": "ఆర్గానిక్ వ్యవసాయం & నేల పర్యవేక్షకుడు",
-        "description": "రైతు సమూహాలకు సేంద్రీయ ధృవీకరణ, జీవ ఎరువులు మరియు బిందు సేద్యం నిర్వహణలో మార్గదర్శనం చేయడం."
-      },
-      "hi": {
-        "title": "जैविक कृषि एवं मृदा पर्यवेक्षक",
-        "description": "किसान समूहों को जैविक प्रमाणीकरण, जैविक खाद और ड्रिप सिंचाई प्रबंधन में मार्गदर्शन देना।"
-      }
-    }
-  },
-  {
-    "id": "a1000000-0000-0000-0000-000000000003",
-    "slug": "ev-two-wheeler-specialist",
-    "name": "EV Two-Wheeler Service Specialist",
-    "category": "automotive",
-    "growth_demand": "high",
-    "estimated_salary_range": "₹20,000 - ₹32,000 / month",
-    "training_duration": "6 months",
-    "required_education": "10th_standard",
-    "eligibility_requirements": {
-      "min_education_level": "10th_standard",
-      "allowed_streams": [
-        "any"
-      ],
-      "mandatory_rules": [
-        "Must meet minimum eligibility: 10th Pass + ITI Motor Mechanic",
-        "Valid verification document or trade certification where required"
-      ],
-      "preferred_qualifications": [
-        "Prior hands-on vocational interest or relevant coursework"
-      ]
-    },
-    "required_skills": [
-      {
-        "name": "EV Diagnostic Scanner",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "Battery Management Systems",
-        "importance": "required",
-        "weight": 1
-      }
-    ],
-    "recommended_skills": [
-      {
-        "name": "Multimeter Testing",
-        "importance": "recommended",
-        "weight": 0.6
-      },
-      {
-        "name": "Problem Solving",
-        "importance": "recommended",
-        "weight": 0.6
-      }
-    ],
-    "matching_interests": [
-      "electronics",
-      "technology",
-      "trades"
-    ],
-    "translations": {
-      "en": {
-        "title": "EV Two-Wheeler Service Specialist",
-        "description": "Diagnoses, services, and repairs electric scooters, BLDC hub motors, lithium-ion battery packs, and regenerative controllers."
-      },
-      "te": {
-        "title": "ఈవీ టూ-వీలర్ సర్వీస్ స్పెషలిస్ట్ (EV Service Specialist)",
-        "description": "ఎలక్ట్రిక్ స్కూటర్లు, BLDC హబ్ మోటార్లు, లిథియం-అయాన్ బ్యాటరీ ప్యాక్‌లు మరియు కంట్రోలర్‌లను పరీక్షించి మరమ్మతు చేసే నిపుణుడు."
-      },
-      "hi": {
-        "title": "ईवी टू-व्हीलर सर्विस विशेषज्ञ (EV Service Specialist)",
-        "description": "इलेक्ट्रिक स्कूटर, बीएलडीसी मोटर, लिथियम-आयन बैटरी पैक और मोटर कंट्रोलर की जांच और मरम्मत करता है।"
-      }
-    }
-  },
-  {
-    "id": "a1000000-0000-0000-0000-000000000004",
-    "slug": "rural-health-facilitator",
-    "name": "Rural Community Health Facilitator",
-    "category": "healthcare",
-    "growth_demand": "steady",
-    "estimated_salary_range": "₹15,000 - ₹24,000 / month",
-    "training_duration": "6 months",
-    "required_education": "12th_standard",
-    "eligibility_requirements": {
-      "min_education_level": "12th_standard",
-      "allowed_streams": [
-        "any"
-      ],
-      "mandatory_rules": [
-        "Must meet minimum eligibility: 12th Pass (Any Stream)",
-        "Valid verification document or trade certification where required"
-      ],
-      "preferred_qualifications": [
-        "Prior hands-on vocational interest or relevant coursework"
-      ]
-    },
-    "required_skills": [
-      {
-        "name": "Patient Vitals Recording",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "First Aid & Patient Care",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "Customer Communication",
-        "importance": "required",
-        "weight": 1
-      }
-    ],
-    "recommended_skills": [
-      {
-        "name": "Record Keeping & Documentation",
-        "importance": "recommended",
-        "weight": 0.6
-      }
-    ],
-    "matching_interests": [
-      "healthcare",
-      "science",
-      "social_work"
-    ],
-    "translations": {
-      "en": {
-        "title": "Rural Community Health Facilitator",
-        "description": "Supports primary health centers and village wellness clinics with vitals screening, immunization outreach, maternal care tracking, and telemedicine."
-      },
-      "te": {
-        "title": "గ్రామీణ కమ్యూనిటీ హెల్త్ ఫెసిలిటేటర్",
-        "description": "గ్రామ ఆరోగ్య కేంద్రాలు మరియు ప్రాథమిక ఆరోగ్య కేంద్రాలలో రక్తపోటు, షుగర్ పరీక్షలు, టీకాల కార్యక్రమం మరియు టెలిమెడిసిన్ సేవల్లో సహాయం చేస్తుంది."
-      },
-      "hi": {
-        "title": "ग्रामीण सामुदायिक स्वास्थ्य सहायक",
-        "description": "ग्रामीण स्वास्थ्य केंद्रों में प्राथमिक जांच, टीकाकरण अभियान, मातृ एवं शिशु स्वास्थ्य रिकॉर्ड और टेलीमेडिसिन सेवाओं में सहायता करता है।"
-      }
-    }
-  },
-  {
-    "id": "a1000000-0000-0000-0000-000000000005",
-    "slug": "csc-digital-operator",
-    "name": "Village CSC Digital Services Operator",
-    "category": "digital_services",
-    "growth_demand": "high",
-    "estimated_salary_range": "₹15,000 - ₹26,000 / month",
-    "training_duration": "2 months",
-    "required_education": "10th_standard",
-    "eligibility_requirements": {
-      "min_education_level": "10th_standard",
-      "allowed_streams": [
-        "any"
-      ],
-      "mandatory_rules": [
-        "Must meet minimum eligibility: 10th / 12th Pass",
-        "Valid verification document or trade certification where required"
-      ],
-      "preferred_qualifications": [
-        "Prior hands-on vocational interest or relevant coursework"
-      ]
-    },
-    "required_skills": [
-      {
-        "name": "Digital Data Entry",
-        "importance": "required",
-        "weight": 1
-      },
-      {
-        "name": "Record Keeping & Documentation",
-        "importance": "required",
-        "weight": 1
-      }
-    ],
-    "recommended_skills": [
-      {
-        "name": "Customer Communication",
-        "importance": "recommended",
-        "weight": 0.6
-      }
-    ],
-    "matching_interests": [
-      "technology",
-      "entrepreneurship",
-      "social_work"
-    ],
-    "translations": {
-      "en": {
-        "title": "Village CSC Digital Services Operator",
-        "description": "Delivers e-Governance, banking, passport, PAN, Aadhaar update, PM-KISAN, and insurance certificates to rural citizens via Common Service Centres."
-      },
-      "te": {
-        "title": "విలేజ్ సిఎస్సి డిజిటల్ సర్వీసెస్ ఆపరేటర్",
-        "description": "గ్రామ కామన్ సర్వీస్ సెంటర్ (CSC / మీ-సేవ) ద్వారా పౌరులకు ఆధార్, పాన్ కార్డు, కుల/ఆదాయ ధృవీకరణ పత్రాలు, PM-KISAN మరియు బ్యాంకింగ్ సేవలు అందిస్తారు."
-      },
-      "hi": {
-        "title": "ग्रामीण सीएससी डिजिटल सेवा ऑपरेटर (VLE)",
-        "description": "कॉमन सर्विस सेंटर (जन सेवा केंद्र) के माध्यम से ग्रामीण नागरिकों को ई-गवर्नेंस, बैंकिंग, पैन कार्ड, प्रमाण-पत्र और सरकारी योजनाओं की सेवाएं देता है।"
+        "description": "घरों, दुकानों और कारखानों में बिजली की तारों, स्विचबोर्ड, मोटर, ट्रांसफार्मर और उपकरणों की सुरक्षित स्थापना और मरम्मत करता है।",
+        "job_responsibilities": "घरेलू और औद्योगिक वायरिंग, फॉल्ट डायग्नोस्टिक्स, सर्किट ब्रेकर और अर्थिंग की जांच, विद्युत सुरक्षा मानकों का पालन।"
       }
     }
   },
@@ -1727,23 +2152,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "agriculture",
-      "science",
-      "entrepreneurship"
+      "modern_agriculture",
+      "technology",
+      "drone",
+      "engineering"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Agriculture & Botany",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [
+      "driving_license",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Agricultural Drone Operator (Kisan Drone Pilot)",
-        "description": "Pilots DGCA-certified unmanned aircraft systems (Kisan Drones) for precision nano-urea spraying, foliar nutrition, and crop health surveying."
+        "description": "Pilots DGCA-certified unmanned aircraft systems (Kisan Drones) for precision nano-urea spraying, foliar nutrition, and crop health surveying.",
+        "job_responsibilities": "Pre-flight calibration, autonomous GPS field mapping, mixing agri-inputs safely, battery bank charging, and maintaining DGCA flight logs."
       },
       "te": {
         "title": "అగ్రికల్చరల్ డ్రోన్ ఆపరేటర్ (కిసాన్ డ్రోన్ పైలట్)",
-        "description": "వ్యవసాయ భూములలో నానో యూరియా పిచికారీ, పంట ఆరోగ్య సర్వే కోసం DGCA ఆమోదిత కిసాన్ డ్రోన్‌లను నడిపే సాంకేతిక నిపుణుడు."
+        "description": "వ్యవసాయ భూములలో నానో యూరియా పిచికారీ, పంట ఆరోగ్య సర్వే కోసం DGCA ఆమోదిత కిసాన్ డ్రోన్‌లను నడిపే సాంకేతిక నిపుణుడు.",
+        "job_responsibilities": "ఫ్లైట్ కాలిబ్రేషన్, GPS ద్వారా పొలం మ్యాపింగ్, పిచికారీ మందుల మిశ్రమం, బ్యాటరీ నిర్వహణ మరియు లాగ్ బుక్ నమోదు."
       },
       "hi": {
         "title": "कृषि ड्रोन ऑपरेटर (किसान ड्रोन पायलट)",
-        "description": "खेतों में नैनो यूरिया छिड़काव, फसल निगरानी और सटीक खेती के लिए डीजीसीए प्रमाणित किसान ड्रोन का संचालन करता है।"
+        "description": "खेतों में नैनो यूरिया छिड़काव, फसल निगरानी और सटीक खेती के लिए डीजीसीए प्रमाणित किसान ड्रोन का संचालन करता है।",
+        "job_responsibilities": "प्री-फ्लाइट जांच, जीपीएस फील्ड मैपिंग, सुरक्षित दवा मिश्रण, बैटरी चार्जिंग और उड़ान लॉग का रखरखाव।"
       }
     }
   },
@@ -1755,9 +2198,9 @@
     "growth_demand": "high",
     "estimated_salary_range": "₹18,000 - ₹34,000 / month",
     "training_duration": "6 Months to 2 Years (ITI)",
-    "required_education": "10th_standard",
+    "required_education": "vocational_iti",
     "eligibility_requirements": {
-      "min_education_level": "10th_standard",
+      "min_education_level": "ITI Fitter/Machinist Certificate or 12th Pass",
       "allowed_streams": [
         "any"
       ],
@@ -1793,23 +2236,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
       "trades",
-      "electronics",
-      "technology"
+      "mechanics",
+      "manufacturing",
+      "practical_trades"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Mathematics",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "CNC Machine Operator & Turner",
-        "description": "Sets up and operates Computer Numerical Control (CNC) lathes and VMC milling machines to manufacture precision automotive and industrial parts."
+        "description": "Sets up and operates Computer Numerical Control (CNC) lathes and VMC milling machines to manufacture precision automotive and industrial parts.",
+        "job_responsibilities": "Reading engineering drawings, setting tool offsets, loading metal workpieces, inspecting finished tolerances with micrometers, and adjusting G-code parameters."
       },
       "te": {
         "title": "సీఎన్‌సీ మెషిన్ ఆపరేటర్ & టర్నర్ (CNC Operator)",
-        "description": "ఆటోమొబైల్ మరియు పారిశ్రామిక విడిభాగాల తయారీలో కంప్యూటర్ ఆధారిత CNC లేత్ మరియు మిల్లింగ్ యంత్రాలను నడిపే నిపుణుడు."
+        "description": "ఆటోమొబైల్ మరియు పారిశ్రామిక విడిభాగాల తయారీలో కంప్యూటర్ ఆధారిత CNC లేత్ మరియు మిల్లింగ్ యంత్రాలను నడిపే నిపుణుడు.",
+        "job_responsibilities": "డ్రాయింగ్‌లు చదవడం, టూల్ ఆఫ్‌సెట్‌లు సెట్ చేయడం, మైక్రోమీటర్‌తో కొలతలు తనిఖీ చేయడం మరియు G-కోడ్ మార్పులు చేయడం."
       },
       "hi": {
         "title": "सीएनसी मशीन ऑपरेटर एवं टर्नर (CNC Operator)",
-        "description": "ऑटोमोबाइल और औद्योगिक पुर्जे बनाने के लिए कंप्यूटर नियंत्रित सीएनसी लेथ और मिलिंग मशीनों का संचालन करता है।"
+        "description": "ऑटोमोबाइल और औद्योगिक पुर्जे बनाने के लिए कंप्यूटर नियंत्रित सीएनसी लेथ और मिलिंग मशीनों का संचालन करता है।",
+        "job_responsibilities": "इंजीनियरिंग ड्राइंग पढ़ना, टूल ऑफसेट सेट करना, माइक्रोमीटर से सटीकता मापना और जी-कोड प्रोग्राम जांचना।"
       }
     }
   },
@@ -1825,7 +2286,9 @@
     "eligibility_requirements": {
       "min_education_level": "12th_standard",
       "allowed_streams": [
-        "any"
+        "science",
+        "vocational",
+        "agriculture"
       ],
       "mandatory_rules": [
         "Must meet minimum eligibility: 12th Pass (Science/BiPC) + DMLT Diploma",
@@ -1859,23 +2322,40 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "healthcare",
       "science",
-      "social_work"
+      "medical",
+      "laboratory"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Biology / Life Sciences",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [
+      "first_aid"
     ],
     "translations": {
       "en": {
         "title": "Medical Laboratory Technician (DMLT)",
-        "description": "Collects blood, urine, and tissue samples and runs hematology, biochemistry, and microbiology diagnostic tests in hospitals and diagnostic labs."
+        "description": "Collects blood, urine, and tissue samples and runs hematology, biochemistry, and microbiology diagnostic tests in hospitals and diagnostic labs.",
+        "job_responsibilities": "Performing venipuncture sample collection, operating automated blood analyzers, staining slides for microscopy, sterilizing glassware, and logging test reports."
       },
       "te": {
         "title": "మెడికల్ ల్యాబొరేటరీ టెక్నీషియన్ (DMLT)",
-        "description": "ఆసుపత్రులు మరియు డయాగ్నస్టిక్ కేంద్రాలలో రక్త, మూత్ర నమూనాలను సేకరించి వ్యాధి నిర్ధారణ పరీక్షలు చేసే వైద్య సహాయ నిపుణుడు."
+        "description": "ఆసుపత్రులు మరియు డయాగ్నస్టిక్ కేంద్రాలలో రక్త, మూత్ర నమూనాలను సేకరించి వ్యాధి నిర్ధారణ పరీక్షలు చేసే వైద్య సహాయ నిపుణుడు.",
+        "job_responsibilities": "రక్త నమూనాలు సేకరించడం, బయోకెమిస్ట్రీ & హెమటాలజీ యంత్రాలను నడపడం, మైక్రోస్కోప్ పరీక్షలు మరియు రిపోర్టులు తయారు చేయడం."
       },
       "hi": {
         "title": "मेडिकल लैबोरेटरी तकनीशियन (DMLT)",
-        "description": "अस्पतालों और पैथोलॉजी लैब में रक्त, मूत्र और ऊतक के नमूने लेकर हेमेटोलॉजी और माइक्रोबायोलॉजी जांच करता है।"
+        "description": "अस्पतालों और पैथोलॉजी लैब में रक्त, मूत्र और ऊतक के नमूने लेकर हेमेटोलॉजी और माइक्रोबायोलॉजी जांच करता है।",
+        "job_responsibilities": "ब्लड सैंपल कलेक्शन, ऑटोमेटेड एनालाइजर चलाना, माइक्रोस्कोप स्लाइड जांच, लैब कीटाणुशोधन और टेस्ट रिपोर्ट बनाना।"
       }
     }
   },
@@ -1925,23 +2405,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "healthcare",
-      "science",
+      "medical",
+      "nursing",
       "social_work"
+    ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Biology / Life Sciences",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "first_aid",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Hospital Nursing Assistant / General Duty Assistant",
-        "description": "Provides essential bedside patient care, vitals monitoring, hygiene assistance, and ward support alongside doctors and staff nurses in hospitals and clinics."
+        "description": "Provides essential bedside patient care, vitals monitoring, hygiene assistance, and ward support alongside doctors and staff nurses in hospitals and clinics.",
+        "job_responsibilities": "Monitoring blood pressure and temperature, assisting patient feeding and mobility, preparing surgical beds, and handling emergency first aid."
       },
       "te": {
         "title": "హాస్పిటల్ నర్సింగ్ అసిస్టెంట్ / జనరల్ డ్యూటీ అసిస్టెంట్ (GDA)",
-        "description": "ఆసుపత్రులు మరియు నర్సింగ్ హోమ్‌లలో డాక్టర్లు, నర్సులతో కలిసి రోగులకు ప్రాథమిక సంరక్షణ, వైటల్స్ తనిఖీ మరియు వార్డు సేవలు అందిస్తారు."
+        "description": "ఆసుపత్రులు మరియు నర్సింగ్ హోమ్‌లలో డాక్టర్లు, నర్సులతో కలిసి రోగులకు ప్రాథమిక సంరక్షణ, వైటల్స్ తనిఖీ మరియు వార్డు సేవలు అందిస్తారు.",
+        "job_responsibilities": "బీపీ మరియు జ్వరం నమోదు, రోగుల కదలికలు మరియు శుభ్రతలో సహాయం, మందుల సమయపాలన మరియు వార్డు సంరక్షణ."
       },
       "hi": {
         "title": "हॉस्पिटल नर्सिंग असिस्टेंट / जनरल ड्यूटी असिस्टेंट (GDA)",
-        "description": "अस्पतालों और क्लीनिकों में डॉक्टरों व नर्सों के साथ मिलकर मरीजों की देखभाल, वाइटल जांच और वार्ड सहायता सेवाएं प्रदान करता है।"
+        "description": "अस्पतालों और क्लीनिकों में डॉक्टरों व नर्सों के साथ मिलकर मरीजों की देखभाल, वाइटल जांच और वार्ड सहायता सेवाएं प्रदान करता है।",
+        "job_responsibilities": "बीपी, पल्स और तापमान की निगरानी, मरीज की स्वच्छता व भोजन में सहायता, बिस्तर तैयार करना और प्राथमिक उपचार।"
       }
     }
   },
@@ -1991,23 +2489,42 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
       "trades",
       "electronics",
-      "technology"
+      "technology",
+      "repair"
+    ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Computer Science / IT"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Smartphone & Electronics Repair Technician",
-        "description": "Diagnoses hardware faults, replaces cracked displays and charging ICs using SMD micro-soldering stations, and resolves Android/iOS software issues."
+        "description": "Diagnoses hardware faults, replaces cracked displays and charging ICs using SMD micro-soldering stations, and resolves Android/iOS software issues.",
+        "job_responsibilities": "Board-level schematic tracing with digital multimeters, SMD BGA rework with hot air guns, battery replacement, and firmware flashing."
       },
       "te": {
         "title": "స్మార్ట్‌ఫోన్ & ఎలక్ట్రానిక్స్ రిపేర్ టెక్నీషియన్",
-        "description": "స్మార్ట్‌ఫోన్ల మదర్‌బోర్డ్ లోపాలు, డిస్‌ప్లే మార్పిడి, మైక్రో-సోల్డరింగ్ మరియు సాఫ్ట్‌వేర్ సమస్యలను పరిష్కరించే సాంకేతిక నిపుణుడు."
+        "description": "స్మార్ట్‌ఫోన్ల మదర్‌బోర్డ్ లోపాలు, డిస్‌ప్లే మార్పిడి, మైక్రో-సోల్డరింగ్ మరియు సాఫ్ట్‌వేర్ సమస్యలను పరిష్కరించే సాంకేతిక నిపుణుడు.",
+        "job_responsibilities": "మల్టీమీటర్‌తో బోర్డు ట్రేసింగ్, హాట్ ఎయిర్ గన్‌తో IC రిపేర్, ఛార్జింగ్ పిన్/డిస్‌ప్లే మార్పు మరియు సాఫ్ట్‌వేర్ ఫ్లాషింగ్."
       },
       "hi": {
         "title": "स्मार्टफोन और इलेक्ट्रॉनिक्स रिपेयर तकनीशियन",
-        "description": "माइक्रो-सोल्डरिंग और डिजिटल मल्टीमीटर की मदद से मोबाइल फोन के हार्डवेयर, डिस्प्ले, बैटरी और सॉफ्टवेयर की मरम्मत करता है।"
+        "description": "माइक्रो-सोल्डरिंग और डिजिटल मल्टीमीटर की मदद से मोबाइल फोन के हार्डवेयर, डिस्प्ले, बैटरी और सॉफ्टवेयर की मरम्मत करता है।",
+        "job_responsibilities": "मदरबोर्ड फॉल्ट ट्रेसिंग, एसएमडी आईसी रिप्लेसमेंट, टूटी स्क्रीन बदलना और एंड्रॉइड सॉफ्टवेयर फ्लैशिंग।"
       }
     }
   },
@@ -2057,23 +2574,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
       "trades",
-      "electronics",
-      "technology"
+      "mechanics",
+      "electrical",
+      "hvac"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "HVAC & Refrigeration Technician",
-        "description": "Installs, commissions, and services split/inverter air conditioners, deep freezers, cold storage units, and commercial HVAC plants."
+        "description": "Installs, commissions, and services split/inverter air conditioners, deep freezers, cold storage units, and commercial HVAC plants.",
+        "job_responsibilities": "Copper tube flaring and brazing, nitrogen leak testing, vacuum pump evacuation, R32/R410A refrigerant charging, and inverter PCB troubleshooting."
       },
       "te": {
         "title": "హెచ్‌వీఏసీ & రిఫ్రిజిరేషన్ టెక్నీషియన్ (AC & Fridge Mechanic)",
-        "description": "స్ప్లిట్ ఇన్వర్టర్ ఏసీలు, రిఫ్రిజిరేటర్లు మరియు కోల్డ్ స్టోరేజ్ యూనిట్లను అమర్చి సర్వీసింగ్ చేసే సాంకేతిక నిపుణుడు."
+        "description": "స్ప్లిట్ ఇన్వర్టర్ ఏసీలు, రిఫ్రిజిరేటర్లు మరియు కోల్డ్ స్టోరేజ్ యూనిట్లను అమర్చి సర్వీసింగ్ చేసే సాంకేతిక నిపుణుడు.",
+        "job_responsibilities": "కాపర్ పైపుల బ్రేజింగ్, గ్యాస్ లీకేజీ పరీక్ష, వాక్యూమ్ పంప్ వినియోగం, రిఫ్రిజెరాంట్ గ్యాస్ ఫిల్లింగ్ మరియు ఇన్వర్టర్ PCB రిపేర్."
       },
       "hi": {
         "title": "एचवीएसी और रेफ्रिजरेशन तकनीशियन (AC व फ्रिज मैकेनिक)",
-        "description": "घरों, दुकानों और कोल्ड स्टोरेज में स्प्लिट/इन्वर्टर एसी, फ्रिज और कूलिंग सिस्टम की स्थापना व मरम्मत करता है।"
+        "description": "घरों, दुकानों और कोल्ड स्टोरेज में स्प्लिट/इन्वर्टर एसी, फ्रिज और कूलिंग सिस्टम की स्थापना व मरम्मत करता है।",
+        "job_responsibilities": "कॉपर पाइप ब्रेजिंग, लीक टेस्टिंग, वैक्यूम करना, सुरक्षित रेफ्रिजरेंट गैस चार्जिंग और इन्वर्टर पीसीबी की जांच।"
       }
     }
   },
@@ -2123,23 +2658,39 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "agriculture",
-      "science",
-      "entrepreneurship"
+      "modern_agriculture",
+      "business",
+      "rural"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Agriculture & Botany",
+      "Biology / Life Sciences"
+    ],
+    "helpful_certifications": [
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Dairy Farm & Livestock Supervisor",
-        "description": "Manages scientific cattle nutrition, clean milking parlors, milk fat/SNF quality testing, silage preservation, and rural dairy cooperative collection centers."
+        "description": "Manages scientific cattle nutrition, clean milking parlors, milk fat/SNF quality testing, silage preservation, and rural dairy cooperative collection centers.",
+        "job_responsibilities": "Operating automatic milk analyzers, balancing green/dry fodder rations, maintaining cattle shed hygiene, and coordinating veterinary vaccination schedules."
       },
       "te": {
         "title": "డెయిరీ ఫామ్ & పశుపోషణ పర్యవేక్షకుడు",
-        "description": "పాల ఉత్పత్తి కేంద్రాలు, పశువుల దాణా సమతుల్యత, పాల కొవ్వు/SNF పరీక్షలు మరియు పాల సహకార సంఘాలను నిర్వహించే నిపుణుడు."
+        "description": "పాల ఉత్పత్తి కేంద్రాలు, పశువుల దాణా సమతుల్యత, పాల కొవ్వు/SNF పరీక్షలు మరియు పాల సహకార సంఘాలను నిర్వహించే నిపుణుడు.",
+        "job_responsibilities": "మిల్క్ అనలైజర్‌తో పాల నాణ్యత పరీక్ష, సైలేజ్ పశుగ్రాసం తయారీ, షెడ్ శుభ్రత మరియు వ్యాధి నిరోధక టీకాల నిర్వహణ."
       },
       "hi": {
         "title": "डेयरी फार्म और पशुधन पर्यवेक्षक",
-        "description": "वैज्ञानिक पशु आहार, स्वच्छ दुग्ध उत्पादन, दूध की फैट/एसएनएफ जांच और ग्रामीण डेयरी सहकारी केंद्रों का संचालन करता है।"
+        "description": "वैज्ञानिक पशु आहार, स्वच्छ दुग्ध उत्पादन, दूध की फैट/एसएनएफ जांच और ग्रामीण डेयरी सहकारी केंद्रों का संचालन करता है।",
+        "job_responsibilities": "मिल्क एनालाइजर से दूध परीक्षण, हरा चारा व साइलेज प्रबंधन, पशुशाला स्वच्छता और टीकाकरण समन्वय।"
       }
     }
   },
@@ -2189,23 +2740,42 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
+      "automotive",
+      "renewable_energy",
       "electronics",
-      "technology",
-      "trades"
+      "ev"
+    ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Mathematics"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "driving_license"
     ],
     "translations": {
       "en": {
         "title": "EV Battery & Charging Station Technician",
-        "description": "Installs, commissions, and maintains public AC/DC Electric Vehicle charging stations, high-voltage power electronics, and lithium battery packs."
+        "description": "Installs, commissions, and maintains public AC/DC Electric Vehicle charging stations, high-voltage power electronics, and lithium battery packs.",
+        "job_responsibilities": "Mounting Type-2 AC and CCS2 DC fast chargers, verifying chemical earthing and surge protection, configuring OCPP cloud connectivity, and BMS cell testing."
       },
       "te": {
         "title": "ఈవీ బ్యాటరీ & ఛార్జింగ్ స్టేషన్ టెక్నీషియన్",
-        "description": "ఎలక్ట్రిక్ వాహనాల పబ్లిక్ AC/DC ఫాస్ట్ ఛార్జింగ్ స్టేషన్లు, హై-వోల్టేజ్ ఎలక్ట్రానిక్స్ మరియు లిథియం బ్యాటరీ ప్యాక్‌లను అమర్చి నిర్వహిస్తారు."
+        "description": "ఎలక్ట్రిక్ వాహనాల పబ్లిక్ AC/DC ఫాస్ట్ ఛార్జింగ్ స్టేషన్లు, హై-వోల్టేజ్ ఎలక్ట్రానిక్స్ మరియు లిథియం బ్యాటరీ ప్యాక్‌లను అమర్చి నిర్వహిస్తారు.",
+        "job_responsibilities": "Type-2 AC & CCS2 DC ఛార్జర్ల ఏర్పాటు, ఎర్తింగ్ మరియు సర్జ్ ప్రొటెక్షన్ తనిఖీ, OCPP కనెక్టివిటీ మరియు BMS పరీక్షలు."
       },
       "hi": {
         "title": "ईवी बैटरी और चार्जिंग स्टेशन तकनीशियन",
-        "description": "इलेक्ट्रिक वाहनों के पब्लिक एसी/डीसी फास्ट चार्जिंग स्टेशन, हाई-वोल्टेज पावर सिस्टम और लिथियम बैटरी पैक की स्थापना व रखरखाव करता है।"
+        "description": "इलेक्ट्रिक वाहनों के पब्लिक एसी/डीसी फास्ट चार्जिंग स्टेशन, हाई-वोल्टेज पावर सिस्टम और लिथियम बैटरी पैक की स्थापना व रखरखाव करता है।",
+        "job_responsibilities": "टाइप-2 और सीसीएस-2 चार्जर लगाना, अर्थिंग व सुरक्षा जांच, ओसीपीपी नेटवर्क सेटअप और बीएमएस सेल परीक्षण।"
       }
     }
   },
@@ -2255,23 +2825,42 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "technology",
-      "programming",
-      "electronics"
+      "technical",
+      "electronics",
+      "networking",
+      "support"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc",
+      "iti_ncvt"
     ],
     "translations": {
       "en": {
         "title": "IT Helpdesk & Hardware Support Technician",
-        "description": "Configures office desktops, installs Windows/Linux OS, resolves Wi-Fi/LAN network issues, manages printers, and handles L1 IT support tickets."
+        "description": "Configures office desktops, installs Windows/Linux OS, resolves Wi-Fi/LAN network issues, manages printers, and handles L1 IT support tickets.",
+        "job_responsibilities": "Troubleshooting hardware/OS crashes, crimping Ethernet RJ45 cables, configuring routers and email clients, and logging support tickets."
       },
       "te": {
         "title": "ఐటీ హెల్ప్‌డెస్క్ & హార్డ్‌వేర్ సపోర్ట్ టెక్నీషియన్",
-        "description": "కార్యాలయాల్లో కంప్యూటర్ హార్డ్‌వేర్, Windows/Linux OS ఇన్‌స్టాలేషన్, వై-ఫై/LAN నెట్‌వర్క్ సమస్యలు మరియు L1 IT సపోర్ట్ టికెట్లను పరిష్కరిస్తారు."
+        "description": "కార్యాలయాల్లో కంప్యూటర్ హార్డ్‌వేర్, Windows/Linux OS ఇన్‌స్టాలేషన్, వై-ఫై/LAN నెట్‌వర్క్ సమస్యలు మరియు L1 IT సపోర్ట్ టికెట్లను పరిష్కరిస్తారు.",
+        "job_responsibilities": "డెస్క్‌టాప్/ల్యాప్‌టాప్ రిపేర్, RJ45 నెట్‌వర్క్ కేబులింగ్, రౌటర్ & ప్రింటర్ సెటప్ మరియు యూజర్ టెక్నికల్ సపోర్ట్."
       },
       "hi": {
         "title": "आईटी हेल्पडेस्क एवं हार्डवेयर सपोर्ट तकनीशियन",
-        "description": "कार्यालयों में कंप्यूटर हार्डवेयर, विंडोज/लिनक्स ओएस, वाई-फाई/लैन नेटवर्क और प्रिंटर समस्याओं का समाधान करता है।"
+        "description": "कार्यालयों में कंप्यूटर हार्डवेयर, विंडोज/लिनक्स ओएस, वाई-फाई/लैन नेटवर्क और प्रिंटर समस्याओं का समाधान करता है।",
+        "job_responsibilities": "पीसी असेंबलिंग, नेटवर्क केबलिंग, राउटर सेटअप, सॉफ्टवेयर इंस्टॉलेशन और तकनीकी सहायता टिकट हल करना।"
       }
     }
   },
@@ -2321,23 +2910,42 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
       "government_services",
       "social_work",
-      "business"
+      "business",
+      "postal"
+    ],
+    "preferred_work_environment": [
+      "hybrid",
+      "field_practical",
+      "office_desk"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "Social Studies / History",
+      "Mathematics",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
     ],
     "translations": {
       "en": {
         "title": "Gramin Dak Sevak (India Post BPM / ABPM)",
-        "description": "Manages village Branch Post Offices and delivers registered mail, India Post Payments Bank (IPPB) digital banking, and Sukanya Samriddhi savings schemes."
+        "description": "Manages village Branch Post Offices and delivers registered mail, India Post Payments Bank (IPPB) digital banking, and Sukanya Samriddhi savings schemes.",
+        "job_responsibilities": "Operating Darpan handheld biometric devices, processing Aadhaar AePS cash payouts, booking speed post parcels, and promoting postal life insurance."
       },
       "te": {
         "title": "గ్రామీణ డాక్ సేవక్ (ఇండియా పోస్ట్ BPM / ABPM)",
-        "description": "గ్రామ బ్రాంచ్ పోస్ట్ ఆఫీసులను నిర్వహిస్తూ ఉత్తరాలు, ఇండియా పోస్ట్ పేమెంట్స్ బ్యాంక్ (IPPB) డిజిటల్ బ్యాంకింగ్ మరియు పొదుపు ఖాతాల సేవలు అందిస్తారు."
+        "description": "గ్రామ బ్రాంచ్ పోస్ట్ ఆఫీసులను నిర్వహిస్తూ ఉత్తరాలు, ఇండియా పోస్ట్ పేమెంట్స్ బ్యాంక్ (IPPB) డిజిటల్ బ్యాంకింగ్ మరియు పొదుపు ఖాతాల సేవలు అందిస్తారు.",
+        "job_responsibilities": "దర్పణ్ బయోమెట్రిక్ పరికరం ద్వారా డబ్బు చెల్లింపులు, స్పీడ్ పోస్ట్ బుకింగ్, సుకన్య సమృద్ధి మరియు పోస్టల్ బీమా సేవలు."
       },
       "hi": {
         "title": "ग्रामीण डाक सेवक (इंडिया पोस्ट BPM / ABPM)",
-        "description": "ग्रामीण शाखा डाकघरों का संचालन करते हुए डाक वितरण, इंडिया पोस्ट पेमेंट्स बैंक (IPPB) और सुकन्या समृद्धि बचत योजना सेवाएं प्रदान करता है।"
+        "description": "ग्रामीण शाखा डाकघरों का संचालन करते हुए डाक वितरण, इंडिया पोस्ट पेमेंट्स बैंक (IPPB) और सुकन्या समृद्धि बचत योजना सेवाएं प्रदान करता है।",
+        "job_responsibilities": "दर्पण हैंडहेल्ड डिवाइस चलाना, आधार एईपीएस (AePS) भुगतान, स्पीड पोस्ट बुकिंग और ग्रामीण डाक जीवन बीमा संभालना।"
       }
     }
   },
@@ -2387,23 +2995,41 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
       "renewable_energy",
-      "electronics",
-      "technology"
+      "agriculture",
+      "solar",
+      "electrical"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Agriculture & Botany"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Solar Water Pump & Micro-Irrigation Installer",
-        "description": "Installs DC/AC solar agricultural water pumps (2HP to 10HP) under PM-KUSUM and integrates them directly with drip and sprinkler farm pipelines."
+        "description": "Installs DC/AC solar agricultural water pumps (2HP to 10HP) under PM-KUSUM and integrates them directly with drip and sprinkler farm pipelines.",
+        "job_responsibilities": "Erecting tracker solar mounting poles, lowering borewell submersible pumps, wiring solar VFD pump controllers, and tuning drip water discharge."
       },
       "te": {
         "title": "సోలార్ వాటర్ పంప్ & మైక్రో-ఇరిగేషన్ ఇన్‌స్టాలర్",
-        "description": "పీఎం-కుసుమ్ (PM-KUSUM) పథకం క్రింద వ్యవసాయ బోర్లకు సోలార్ వాటర్ పంపులను అమర్చి డ్రిప్/స్ప్రింక్లర్ పైపులతో అనుసంధానం చేస్తారు."
+        "description": "పీఎం-కుసుమ్ (PM-KUSUM) పథకం క్రింద వ్యవసాయ బోర్లకు సోలార్ వాటర్ పంపులను అమర్చి డ్రిప్/స్ప్రింక్లర్ పైపులతో అనుసంధానం చేస్తారు.",
+        "job_responsibilities": "సోలార్ ప్యానెల్ స్టాండ్ నిర్మాణం, సబ్‌మెర్సిబుల్ పంప్ అమరిక, VFD కంట్రోలర్ వైరింగ్ మరియు డ్రిప్ నీటి ప్రెషర్ సెటప్."
       },
       "hi": {
         "title": "सोलर वॉटर पंप और सूक्ष्म सिंचाई तकनीशियन",
-        "description": "पीएम-कुसुम योजना के तहत खेतों में 2 से 10 एचपी सोलर कृषि पंप लगाता है और उन्हें ड्रिप व स्प्रिंकलर सिंचाई से जोड़ता है।"
+        "description": "पीएम-कुसुम योजना के तहत खेतों में 2 से 10 एचपी सोलर कृषि पंप लगाता है और उन्हें ड्रिप व स्प्रिंकलर सिंचाई से जोड़ता है।",
+        "job_responsibilities": "सोलर पैनल पोल लगाना, बोरवेल में सबमर्सिबल पंप उतारना, वीएफडी कंट्रोलर वायरिंग और ड्रिप पाइप प्रेशर सेट करना।"
       }
     }
   },
@@ -2415,9 +3041,9 @@
     "growth_demand": "high",
     "estimated_salary_range": "₹15,000 - ₹28,000 / month",
     "training_duration": "3 to 6 Months",
-    "required_education": "10th_standard",
+    "required_education": "below_10th",
     "eligibility_requirements": {
-      "min_education_level": "10th_standard",
+      "min_education_level": "below_10th",
       "allowed_streams": [
         "any"
       ],
@@ -2453,23 +3079,706 @@
         "weight": 0.6
       }
     ],
-    "matching_interests": [
+    "relevant_interests": [
+      "engineering",
       "trades",
-      "electronics",
-      "technology"
+      "mechanics",
+      "plumbing",
+      "practical_trades"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt",
+      "pmkvy_cert"
     ],
     "translations": {
       "en": {
         "title": "Plumber & Rural Water Supply Technician (Nal Jal Mitra)",
-        "description": "Installs and maintains HDPE rural pipeline networks, overhead water tank valves, domestic sanitary fittings, and tap connections under Jal Jeevan Mission."
+        "description": "Installs and maintains HDPE rural pipeline networks, overhead water tank valves, domestic sanitary fittings, and tap connections under Jal Jeevan Mission.",
+        "job_responsibilities": "Cutting and fusion-joining HDPE/UPVC pipelines, repairing leaking gate valves, checking residual chlorine levels, and installing household water meters."
       },
       "te": {
         "title": "ప్లంబర్ & గ్రామీణ నీటి సరఫరా టెక్నీషియన్ (నల్ జల్ మిత్ర)",
-        "description": "జల్ జీవన్ మిషన్ (హర్ ఘర్ జల్) క్రింద గ్రామ పైప్‌లైన్లు, ఓవర్‌హెడ్ ట్యాంక్ వాల్వ్‌లు మరియు ఇంటింటి కుళాయి కనెక్షన్లను నిర్వహిస్తారు."
+        "description": "జల్ జీవన్ మిషన్ (హర్ ఘర్ జల్) క్రింద గ్రామ పైప్‌లైన్లు, ఓవర్‌హెడ్ ట్యాంక్ వాల్వ్‌లు మరియు ఇంటింటి కుళాయి కనెక్షన్లను నిర్వహిస్తారు.",
+        "job_responsibilities": "HDPE & UPVC పైపుల జాయింటింగ్, లీకేజీ మరమ్మతు, నీటి శుద్ధత క్లోరినేషన్ పరీక్ష మరియు ఇంటి నల్లా ఫిట్టింగ్‌లు."
       },
       "hi": {
         "title": "प्लंबर एवं ग्रामीण जल आपूर्ति तकनीशियन (नल जल मित्र)",
-        "description": "जल जीवन मिशन के अंतर्गत ग्रामीण पेयजल पाइपलाइन नेटवर्क, ओवरहेड टैंक वाल्व और घरेलू नल कनेक्शन की स्थापना व रखरखाव करता है।"
+        "description": "जल जीवन मिशन के अंतर्गत ग्रामीण पेयजल पाइपलाइन नेटवर्क, ओवरहेड टैंक वाल्व और घरेलू नल कनेक्शन की स्थापना व रखरखाव करता है।",
+        "job_responsibilities": "एचडीपीई/यूपीवीसी पाइप जोड़ना, लीकेज सुधारना, क्लोरीनेशन जांच करना और घरेलू नल व सैनिटरी फिटिंग लगाना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000037",
+    "slug": "pharmacy-assistant",
+    "name": "Pharmacy & Jan Aushadhi Store Assistant",
+    "category": "healthcare",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹15,000 - ₹30,000 / month",
+    "training_duration": "4 to 6 Months (or 2 Years D.Pharm)",
+    "required_education": "12th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "12th Pass (Science/Any) or D.Pharm",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 12th Pass (Science/Any) or D.Pharm"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Pharmacy Dispensing & Prescription Reading",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Java",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Record Keeping & Documentation",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Python",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "healthcare",
+      "medical",
+      "pharmacy",
+      "business"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Biology / Life Sciences",
+      "Physics & Chemistry"
+    ],
+    "helpful_certifications": [
+      "first_aid",
+      "rscit_ccc"
+    ],
+    "translations": {
+      "en": {
+        "title": "Pharmacy & Jan Aushadhi Store Assistant",
+        "description": "Assists licensed pharmacists in dispensing medicines, verifying generic equivalents at Pradhan Mantri Jan Aushadhi Kendras, managing expiry stock, and billing.",
+        "job_responsibilities": "Reading prescriptions accurately, organizing FEFO medicine racks, maintaining cold-chain insulin storage, and generating GST pharmacy invoices."
+      },
+      "te": {
+        "title": "ఫార్మసీ & జన్ ఔషధి స్టోర్ అసిస్టెంట్",
+        "description": "ప్రభుత్వ జన్ ఔషధి కేంద్రాలు మరియు ఆసుపత్రి ఫార్మసీలలో డాక్టర్ ప్రిస్క్రిప్షన్ ప్రకారం మందులు ఇవ్వడం, స్టాక్ మరియు బిల్లింగ్ నిర్వహిస్తారు.",
+        "job_responsibilities": "ప్రిస్క్రిప్షన్ చదవడం, జనరిక్ మందుల అమరిక, ఎక్స్‌పైరీ తేదీల తనిఖీ, కోల్డ్-చెయిన్ నిల్వ మరియు కస్టమర్లకు మోతాదు వివరించడం."
+      },
+      "hi": {
+        "title": "फार्मेसी एवं जन औषधि स्टोर सहायक",
+        "description": "प्रधानमंत्री जन औषधि केंद्रों और अस्पताल फार्मेसियों में डॉक्टर की पर्ची पढ़कर दवा वितरण, जेनेरिक विकल्प, स्टॉक व बिलिंग का कार्य करता है।",
+        "job_responsibilities": "प्रिस्क्रिप्शन की जांच करना, दवाइयों की एक्सपायरी व कोल्ड-चेन स्टोरेज संभालना और ग्राहकों को सही खुराक समझाना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000038",
+    "slug": "panchayat-rural-development-assistant",
+    "name": "Panchayat & Rural Development Assistant",
+    "category": "government_services",
+    "growth_demand": "steady",
+    "estimated_salary_range": "₹16,000 - ₹32,000 / month",
+    "training_duration": "3 to 6 Months Prep + State Selection",
+    "required_education": "12th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "12th Pass / Any Graduate + Computer Literacy",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 12th Pass / Any Graduate + Computer Literacy"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Panchayat Administration & Welfare Portals",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Python",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Record Keeping & Documentation",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Communication",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "government_services",
+      "social_work",
+      "technology",
+      "administration"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Social Studies / History",
+      "Computer Science / IT"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc"
+    ],
+    "translations": {
+      "en": {
+        "title": "Panchayat & Rural Development Assistant",
+        "description": "Supports Gram Panchayats and Block offices in eGramSwaraj accounting, MGNREGA work measurement entries, PMAY housing verification, and citizen grievance redressal.",
+        "job_responsibilities": "Updating Panchayat asset registers, verifying pension/ration beneficiaries, digitizing Gram Sabha minutes, and assisting rural citizens with welfare forms."
+      },
+      "te": {
+        "title": "పంచాయతీ & గ్రామీణాభివృద్ధి సహాయకుడు",
+        "description": "గ్రామ పంచాయతీ మరియు మండల కార్యాలయాలలో eGramSwaraj ఖాతాలు, ఉపాధి హామీ (MGNREGA) రికార్డులు మరియు ప్రభుత్వ సంక్షేమ పథకాల అమలులో సహాయపడతారు.",
+        "job_responsibilities": "గ్రామ సభ రికార్డుల డిజిటలైజేషన్, పథకాల లబ్ధిదారుల తనిఖీ, పంచాయతీ ఆస్తుల నమోదు మరియు పౌర సేవల సహాయం."
+      },
+      "hi": {
+        "title": "पंचायत एवं ग्रामीण विकास सहायक",
+        "description": "ग्राम पंचायत और ब्लॉक स्तर पर ई-ग्रामस्वराज लेखा, मनरेगा मस्टर रोल, आवास सर्वेक्षण और सरकारी कल्याण योजनाओं का डिजिटल प्रबंधन करता है।",
+        "job_responsibilities": "ग्राम सभा कार्यवाही दर्ज करना, पेंशन व राशन पात्रता सत्यापन, और ग्रामीण नागरिकों के ऑनलाइन आवेदन पूरे करना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000039",
+    "slug": "retail-ecommerce-operations-associate",
+    "name": "Retail Store & E-Commerce Operations Associate",
+    "category": "business",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹15,000 - ₹28,000 / month + Incentives",
+    "training_duration": "2 to 3 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th / 12th Pass (Any Stream)",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th / 12th Pass (Any Stream)"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Retail POS Billing & Store Merchandising",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Java",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Excel",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Time Management",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "business",
+      "retail",
+      "sales",
+      "entrepreneurship"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Commerce & Accountancy",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "pmkvy_cert",
+      "rscit_ccc"
+    ],
+    "translations": {
+      "en": {
+        "title": "Retail Store & E-Commerce Operations Associate",
+        "description": "Manages modern retail store billing counters, ONDC / e-commerce catalog orders, customer product guidance, UPI settlements, and shelf inventory audits.",
+        "job_responsibilities": "Operating barcode POS terminals, assisting shoppers with product choices, handling returns/exchanges, and reconciling daily cash and digital receipts."
+      },
+      "te": {
+        "title": "రిటైల్ స్టోర్ & ఈ-కామర్స్ ఆపరేషన్స్ అసోసియేట్",
+        "description": "ఆధునిక రిటైల్ సూపర్‌మార్కెట్లు, స్టోర్లు మరియు ONDC ఈ-కామర్స్ కేంద్రాలలో బిల్లింగ్, స్టాక్ నిర్వహణ మరియు కస్టమర్ సేవలను నిర్వహిస్తారు.",
+        "job_responsibilities": "బార్‌కోడ్ POS బిల్లింగ్ చేయడం, UPI/కార్డు పేమెంట్ల లెక్కింపు, షెల్ఫ్ స్టాక్ అమర్చడం మరియు ఆన్‌లైన్ ఆర్డర్ల ప్యాకింగ్."
+      },
+      "hi": {
+        "title": "रिटेल स्टोर एवं ई-कॉमर्स ऑपरेशंस एसोसिएट",
+        "description": "आधुनिक रिटेल स्टोर, सुपरमार्केट और ओएनडीसी (ONDC) ई-कॉमर्स केंद्रों में पीओएस बिलिंग, ग्राहक सहायता और इन्वेंट्री प्रबंधन करता है।",
+        "job_responsibilities": "बारकोड स्कैनिंग व बिलिंग, यूपीआई/नकद मिलान, उत्पाद डिस्प्ले संभालना और ऑनलाइन ऑर्डर डिस्पैच करना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000040",
+    "slug": "vocational-skill-trainer",
+    "name": "Vocational Skill Trainer & ITI Instructor (CITS)",
+    "category": "education",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹22,000 - ₹45,000 / month",
+    "training_duration": "1 Year CITS / 15 Days NSDC ToT",
+    "required_education": "vocational_iti",
+    "eligibility_requirements": {
+      "min_education_level": "ITI / Polytechnic Diploma / Degree + CITS or ToT",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: ITI / Polytechnic Diploma / Degree + CITS or ToT"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Vocational Pedagogy & Lab Demonstration",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Communication",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Leadership",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Time Management",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "education",
+      "teaching",
+      "engineering",
+      "trades",
+      "social_work"
+    ],
+    "preferred_work_environment": [
+      "hybrid",
+      "field_practical",
+      "office_desk"
+    ],
+    "ideal_career_timing": "higher_education_first",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Physics & Chemistry",
+      "Mathematics",
+      "Computer Science / IT"
+    ],
+    "helpful_certifications": [
+      "iti_ncvt"
+    ],
+    "translations": {
+      "en": {
+        "title": "Vocational Skill Trainer & ITI Instructor (CITS)",
+        "description": "Teaches practical trade skills (Electrical, IT, Solar, Healthcare, Agriculture) to youth at Government ITIs, PMKK skill centers, and high schools under Samagra Shiksha.",
+        "job_responsibilities": "Delivering workshop demonstrations, preparing NSQF lesson plans, supervising safe tool handling, and mentoring students for Sector Skill Council assessments."
+      },
+      "te": {
+        "title": "ఒకేషనల్ స్కిల్ ట్రైనర్ & ఐటిఐ ఇన్‌స్ట్రక్టర్ (CITS)",
+        "description": "ప్రభుత్వ ఐటిఐలు, PMKVY స్కిల్ సెంటర్లు మరియు పాఠశాలలలో విద్యార్థులకు ఎలక్ట్రికల్, కంప్యూటర్, సోలార్ మరియు వృత్తి నైపుణ్యాలను బోధిస్తారు.",
+        "job_responsibilities": "వర్క్‌షాప్ ప్రాక్టికల్ డెమోలు నిర్వహించడం, NSQF పాఠ్య ప్రణాళికలు సిద్ధం చేయడం మరియు విద్యార్థులకు పరీక్షల శిక్షణ ఇవ్వడం."
+      },
+      "hi": {
+        "title": "व्यावसायिक कौशल प्रशिक्षक एवं आईटीआई अनुदेशक (CITS)",
+        "description": "सरकारी आईटीआई, पीएमकेके कौशल केंद्रों और स्कूलों में युवाओं को इलेक्ट्रीशियन, आईटी, सोलर व अन्य व्यावहारिक ट्रेड का प्रशिक्षण देता है।",
+        "job_responsibilities": "वर्कशॉप में प्रैक्टिकल प्रदर्शन, एनएसक्यूएफ (NSQF) पाठ योजना बनाना और छात्रों को रोजगार व प्रमाणन के लिए तैयार करना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000041",
+    "slug": "graphic-design-video-editor",
+    "name": "Graphic Design & Video Editing Specialist",
+    "category": "design_media",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹18,000 - ₹45,000 / month (Job or Freelance)",
+    "training_duration": "3 to 5 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th / 12th Pass / Any Diploma or Graduate",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th / 12th Pass / Any Diploma or Graduate"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Graphic Design & Video Editing",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Creativity",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Figma",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Digital Marketing",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "design",
+      "creativity",
+      "media",
+      "technology",
+      "marketing"
+    ],
+    "preferred_work_environment": [
+      "office_desk",
+      "hybrid"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "flexible",
+    "relevant_subjects": [
+      "Computer Science / IT",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "rscit_ccc",
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Graphic Design & Video Editing Specialist",
+        "description": "Creates marketing posters, local business branding, regional YouTube/Reels videos, product catalogs, and educational graphics using Canva, Figma, and CapCut/Premiere.",
+        "job_responsibilities": "Designing bilingual social media banners, editing short educational and promotional videos with captions, color grading, and preparing print-ready layouts."
+      },
+      "te": {
+        "title": "గ్రాఫిక్ డిజైన్ & వీడియో ఎడిటింగ్ స్పెషలిస్ట్",
+        "description": "వ్యాపార ప్రకటనలు, సోషల్ మీడియా పోస్టర్లు, యూట్యూబ్ వీడియోలు మరియు లోగోలను Canva, Figma, Photoshop మరియు వీడియో ఎడిటింగ్ టూల్స్ ద్వారా రూపొందిస్తారు.",
+        "job_responsibilities": "ఆకర్షణీయమైన పోస్టర్లు, బ్యానర్లు డిజైన్ చేయడం, షార్ట్ వీడియోలు & రీల్స్ ఎడిట్ చేయడం మరియు ప్రింటింగ్ లేఅవుట్లు సిద్ధం చేయడం."
+      },
+      "hi": {
+        "title": "ग्राफिक डिज़ाइन एवं वीडियो एडिटिंग विशेषज्ञ",
+        "description": "व्यापार, शिक्षा और सोशल मीडिया के लिए कैनवा, फिग्मा, फोटोशॉप व वीडियो एडिटिंग टूल से पोस्टर, लोगो और रील वीडियो तैयार करता है।",
+        "job_responsibilities": "विज्ञापन बैनर और थंबनेल बनाना, हिंदी/क्षेत्रीय कैप्शन के साथ वीडियो एडिट करना और प्रिंट-रेडी डिज़ाइन बनाना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000042",
+    "slug": "apparel-tailoring-fashion-technician",
+    "name": "Apparel Design, Tailoring & Boutique Technician",
+    "category": "design_media",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹14,000 - ₹35,000 / month (Apparel Unit or Self-Employed)",
+    "training_duration": "3 to 4 Months",
+    "required_education": "below_10th",
+    "eligibility_requirements": {
+      "min_education_level": "below_10th",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 8th / 10th Pass + PMKVY / PM Vishwakarma Tailoring"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Pattern Drafting & Sewing Machine Operation",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Creativity",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Java",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Time Management",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "design",
+      "creativity",
+      "crafts",
+      "business",
+      "entrepreneurship"
+    ],
+    "preferred_work_environment": [
+      "hybrid",
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Apparel Design, Tailoring & Boutique Technician",
+        "description": "Drafts garment patterns, operates industrial sewing and embroidery machines, and designs ethnic/casual wear for apparel manufacturing clusters or local boutiques.",
+        "job_responsibilities": "Taking precise body measurements, cutting fabric layouts with minimal waste, stitching customized apparel, and managing boutique orders via WhatsApp/ONDC."
+      },
+      "te": {
+        "title": "దుస్తుల డిజైన్, టైలరింగ్ & బొటిక్ టెక్నీషియన్",
+        "description": "ఆధునిక దుస్తుల ప్యాటర్న్లు కత్తిరించి, ఇండస్ట్రియల్ కుట్టు మెషిన్లతో టైలరింగ్ చేయడం మరియు గార్మెంట్ పరిశ్రమలు లేదా సొంత బొటిక్ నిర్వహించడం.",
+        "job_responsibilities": "కొలతలు తీసుకోవడం, ఫ్యాబ్రిక్ కటింగ్, బ్లౌజులు/కుర్తాలు/యూనిఫారాల కుట్టుపని, ఎంబ్రాయిడరీ ఫినిషింగ్ మరియు కస్టమర్ ఆర్డర్లు."
+      },
+      "hi": {
+        "title": "परिधान डिज़ाइन, सिलाई एवं बुटीक तकनीशियन",
+        "description": "कपड़ों के पैटर्न तैयार करना, औद्योगिक सिलाई मशीन चलाना और गारमेंट फैक्ट्री या अपने स्वयं के बुटीक व सिलाई व्यवसाय का संचालन करना।",
+        "job_responsibilities": "सटीक नाप लेना, पैटर्न के अनुसार कपड़े की कटाई, सिलाई और फिनिशिंग करना तथा स्थानीय व ऑनलाइन ऑर्डर पूरे करना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000043",
+    "slug": "warehouse-logistics-coordinator",
+    "name": "Supply Chain, Warehouse & Logistics Coordinator",
+    "category": "logistics_supply",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹17,000 - ₹34,000 / month",
+    "training_duration": "2 to 4 Months",
+    "required_education": "10th_standard",
+    "eligibility_requirements": {
+      "min_education_level": "10th / 12th Pass / Any Graduate",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 10th / 12th Pass / Any Graduate"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Warehouse Inventory & WMS Scanning",
+        "importance": "required",
+        "weight": 1
+      },
+      {
+        "name": "Excel",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Time Management",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Teamwork",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "logistics",
+      "supply_chain",
+      "warehouse",
+      "business",
+      "transport"
+    ],
+    "preferred_work_environment": [
+      "field_practical",
+      "hybrid"
+    ],
+    "ideal_career_timing": "apprenticeship_while_learning",
+    "ideal_team_dynamic": "team_collaboration",
+    "relevant_subjects": [
+      "Mathematics",
+      "Commerce & Accountancy",
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "pmkvy_cert",
+      "rscit_ccc"
+    ],
+    "translations": {
+      "en": {
+        "title": "Supply Chain, Warehouse & Logistics Coordinator",
+        "description": "Manages e-commerce fulfillment centers, cold-storage agri hubs, and regional warehouses using barcode scanners, WMS software, and dispatch schedules.",
+        "job_responsibilities": "Receiving and barcoding incoming stock, picking/packing e-commerce shipments, updating Excel/WMS inventory logs, and coordinating dispatch trucks."
+      },
+      "te": {
+        "title": "సప్లై చైన్, వేర్‌హౌస్ & లాజిస్టిక్స్ కోఆర్డినేటర్",
+        "description": "ఈ-కామర్స్ గోదాములు, కోల్డ్ స్టోరేజీలు మరియు సప్లై చైన్ హబ్‌లలో బార్‌కోడ్ స్కానింగ్, WMS సాఫ్ట్‌వేర్ ద్వారా స్టాక్ మరియు డిస్పాచ్ నిర్వహిస్తారు.",
+        "job_responsibilities": "వచ్చిన సరుకును స్కాన్ చేసి నమోదు చేయడం, ఆర్డర్ల ప్యాకింగ్, ఎక్సెల్ ఇన్వెంటరీ అప్‌డేట్ మరియు రవాణా వాహనాల సమన్వయం."
+      },
+      "hi": {
+        "title": "सप्लाई चेन, वेयरहाउस एवं लॉजिस्टिक्स समन्वयक",
+        "description": "ई-कॉमर्स फुलफिलमेंट सेंटर, कोल्ड स्टोरेज और क्षेत्रीय गोदामों में बारकोड स्कैनर व डब्ल्यूएमएस (WMS) सॉफ्टवेयर से स्टॉक और डिस्पैच संभालता है।",
+        "job_responsibilities": "आवक माल की बारकोड जांच, ऑर्डर पैकिंग, एक्सेल/डब्ल्यूएमएस इन्वेंट्री रिकॉर्ड और डिलीवरी ट्रकों का शेड्यूल संभालना।"
+      }
+    }
+  },
+  {
+    "id": "a1000000-0000-0000-0000-000000000044",
+    "slug": "fleet-ev-delivery-operations",
+    "name": "Commercial Fleet & EV Delivery Operations Specialist",
+    "category": "logistics_supply",
+    "growth_demand": "high",
+    "estimated_salary_range": "₹18,000 - ₹36,000 / month",
+    "training_duration": "1 to 3 Months",
+    "required_education": "below_10th",
+    "eligibility_requirements": {
+      "min_education_level": "below_10th",
+      "allowed_streams": [
+        "any"
+      ],
+      "mandatory_rules": [
+        "Must meet minimum eligibility: 8th / 10th Pass + Valid Driving License"
+      ],
+      "preferred_qualifications": [
+        "Prior hands-on vocational interest or relevant coursework"
+      ]
+    },
+    "required_skills": [
+      {
+        "name": "Fleet Route Optimization & Safe Driving",
+        "importance": "required",
+        "weight": 1
+      }
+    ],
+    "recommended_skills": [
+      {
+        "name": "Java",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "Time Management",
+        "importance": "recommended",
+        "weight": 0.6
+      },
+      {
+        "name": "C",
+        "importance": "recommended",
+        "weight": 0.6
+      }
+    ],
+    "relevant_interests": [
+      "logistics",
+      "transport",
+      "delivery",
+      "automotive",
+      "engineering"
+    ],
+    "preferred_work_environment": [
+      "field_practical"
+    ],
+    "ideal_career_timing": "early_employment",
+    "ideal_team_dynamic": "independent",
+    "relevant_subjects": [
+      "General High School Studies"
+    ],
+    "helpful_certifications": [
+      "driving_license",
+      "pmkvy_cert"
+    ],
+    "translations": {
+      "en": {
+        "title": "Commercial Fleet & EV Delivery Operations Specialist",
+        "description": "Operates last-mile EV cargo vans, agri-produce transport, and regional courier hub routes using GPS route optimization and digital proof-of-delivery (POD) tools.",
+        "job_responsibilities": "Optimizing multi-stop delivery routes, performing pre-trip vehicle/EV battery checks, capturing digital POD signatures, and coordinating hub handoffs."
+      },
+      "te": {
+        "title": "కమర్షియల్ ఫ్లీట్ & EV డెలివరీ ఆపరేషన్స్ స్పెషలిస్ట్",
+        "description": "లాస్ట్-మైల్ EV కార్గో వాహనాలు, వ్యవసాయ ఉత్పత్తుల రవాణా మరియు కొరియర్ హబ్ రూట్లను GPS ద్వారా సురక్షితంగా నిర్వహిస్తారు.",
+        "job_responsibilities": "డెలివరీ రూట్లను ప్లాన్ చేయడం, వాహన/EV బ్యాటరీ తనిఖీ, డిజిటల్ ప్రూఫ్-ఆఫ్-డెలివరీ (POD) నమోదు మరియు రహదారి భద్రత."
+      },
+      "hi": {
+        "title": "कमर्शियल फ्लीट एवं ईवी डिलीवरी ऑपरेशंस विशेषज्ञ",
+        "description": "जीपीएस रूटिंग और डिजिटल प्रूफ-ऑफ-डिलीवरी (POD) के साथ ईवी कार्गो वाहन, कृषि माल परिवहन और क्षेत्रीय कूरियर हब संचालन करता है।",
+        "job_responsibilities": "डिलीवरी रूट तय करना, वाहन व ईवी बैटरी की जांच, डिजिटल पावती (POD) दर्ज करना और सुरक्षित माल परिवहन सुनिश्चित करना।"
       }
     }
   }

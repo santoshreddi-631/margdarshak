@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -8,7 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,6 +23,7 @@ import {
   Milestone,
   CheckCircle,
   AlertTriangle,
+  RotateCcw,
 } from 'lucide-react-native';
 import { Colors, Spacing, Typography, BorderRadius, Shadows } from '@/constants/theme';
 import { Header } from '@/components/ui/Header';
@@ -42,6 +44,7 @@ import {
 import {
   saveAssessmentDraft,
   getAssessmentDraft,
+  getCompletedAssessment,
   saveCompletedAssessment,
   formatForRecommendationService,
   getStudentProfile,
@@ -50,6 +53,8 @@ import {
   generateRecommendations,
   fetchRecommendations,
   fetchAssessmentQuestions,
+  resetAssessmentApi,
+  getLastApiStatus,
   type ApiRecommendation,
   type ApiAssessmentQuestion,
 } from '@/services/api';
@@ -77,6 +82,9 @@ export default function CareerAssessmentScreen() {
   const [buildingStage, setBuildingStage] = useState(0);
   const [recommendations, setRecommendations] = useState<ApiRecommendation[]>([]);
   const [apiQuestions, setApiQuestions] = useState<ApiAssessmentQuestion[]>([]);
+  const [resetModalVisible, setResetModalVisible] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
   // SECTION A STATE: Interests
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
@@ -109,35 +117,123 @@ export default function CareerAssessmentScreen() {
     additionalCertifications: ['none'],
   });
 
-  // Load existing draft and questions if available
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const [draft, questions, recs] = await Promise.all([
-          getAssessmentDraft(),
-          fetchAssessmentQuestions(language),
-          fetchRecommendations(language),
-        ]);
+  const loadAssessmentState = useCallback(async () => {
+    try {
+      const [completed, draft, questions, recs] = await Promise.all([
+        getCompletedAssessment(),
+        getAssessmentDraft(),
+        fetchAssessmentQuestions(language),
+        fetchRecommendations(language),
+      ]);
 
-        if (questions && questions.length > 0) {
-          setApiQuestions(questions);
+      if (questions && questions.length > 0) {
+        setApiQuestions(questions);
+      }
+
+      if (completed) {
+        if (completed.interests) setSelectedInterests(completed.interests);
+        if (completed.skillProficiencies) setSkillProficiencies(completed.skillProficiencies);
+        if (completed.preferences) setPreferences(completed.preferences);
+        if (completed.education) setEducation(completed.education);
+        setRecommendations(recs || []);
+        setIsCompleted(true);
+        return;
+      }
+
+      setIsCompleted(false);
+      if (recs && recs.length > 0) {
+        setRecommendations(recs);
+      }
+      if (draft && draft.data) {
+        if (draft.data.interests) setSelectedInterests(draft.data.interests);
+        if (draft.data.skillProficiencies) setSkillProficiencies(draft.data.skillProficiencies);
+        if (draft.data.preferences) setPreferences(draft.data.preferences);
+        if (draft.data.education) setEducation(draft.data.education);
+        if (draft.currentStep && draft.currentStep <= TOTAL_STEPS) {
+          setCurrentStep(draft.currentStep);
         }
-        if (recs && recs.length > 0) {
-          setRecommendations(recs);
-        }
-        if (draft && draft.data) {
-          if (draft.data.interests) setSelectedInterests(draft.data.interests);
-          if (draft.data.skillProficiencies) setSkillProficiencies(draft.data.skillProficiencies);
-          if (draft.data.preferences) setPreferences(draft.data.preferences);
-          if (draft.data.education) setEducation(draft.data.education);
-          if (draft.currentStep && draft.currentStep <= TOTAL_STEPS) {
-            setCurrentStep(draft.currentStep);
-          }
-        }
-      } catch (_e) {}
+      }
+    } catch (_e) {
+      setErrorMsg('Could not load saved assessment state. You can continue below.');
     }
-    loadData();
   }, [language]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadAssessmentState();
+    }, [loadAssessmentState])
+  );
+
+  const handleConfirmResetAssessment = async () => {
+    setIsResetting(true);
+    try {
+      await resetAssessmentApi();
+      setIsCompleted(false);
+      setCurrentStep(1);
+      setSelectedInterests([]);
+      setSkillProficiencies({
+        communication: 'intermediate',
+        problem_solving: 'intermediate',
+        mathematics: 'beginner',
+        programming: 'beginner',
+        creativity: 'intermediate',
+        leadership: 'beginner',
+        analytical_thinking: 'intermediate',
+      });
+      setPreferences({
+        teamDynamic: 'team_collaboration',
+        learningStyle: 'practical_hands_on',
+        workEnvironment: 'field_outdoor',
+        careerTiming: 'early_employment',
+      });
+      setEducation({
+        qualification: profile?.educationLevel || '10th_pass',
+        relevantSubjects: ['General High School Studies'],
+        additionalCertifications: ['none'],
+      });
+      setRecommendations([]);
+      setErrorMsg(null);
+      setFallbackNotice(null);
+      setResetModalVisible(false);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  const renderResetModal = () => (
+    <Modal
+      visible={resetModalVisible}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setResetModalVisible(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <Card variant="elevated" style={styles.modalBox}>
+          <Text style={styles.sectionHeading}>Reset Assessment?</Text>
+          <Text style={[styles.sectionSubtext, { marginBottom: Spacing.md }]}>
+            This will erase your saved answers and current AI career recommendations so you can start over cleanly.
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button
+              title="Cancel"
+              variant="outline"
+              size="sm"
+              onPress={() => setResetModalVisible(false)}
+              style={{ flex: 1 }}
+            />
+            <Button
+              title={isResetting ? 'Resetting...' : 'Reset Now'}
+              variant="primary"
+              size="sm"
+              onPress={() => void handleConfirmResetAssessment()}
+              disabled={isResetting}
+              style={{ flex: 1, backgroundColor: Colors.danger }}
+            />
+          </View>
+        </Card>
+      </View>
+    </Modal>
+  );
 
   // Auto-save draft on step change
   const persistDraft = async (targetStep: number) => {
@@ -232,6 +328,8 @@ export default function CareerAssessmentScreen() {
 
       // Fetch dynamic recommendation results with the student's actual answers
       const freshRecs = await generateRecommendations(language, submissionPayload);
+      const apiStatus = getLastApiStatus();
+      setFallbackNotice(apiStatus.usingFallback ? apiStatus.reason : null);
       if (freshRecs && freshRecs.length > 0) {
         setRecommendations(freshRecs);
       }
@@ -239,20 +337,21 @@ export default function CareerAssessmentScreen() {
       const topCareer = freshRecs && freshRecs.length > 0 ? freshRecs[0] : null;
       const topCareerId = topCareer?.career_id || topCareer?.career?.id || 'a1000000-0000-0000-0000-000000000001';
 
-      // Store active career id for Roadmap screen
+      // Store active career id and full recommendation list for Roadmap screen
       await AsyncStorage.setItem('@margdarshak_active_career_id', topCareerId);
       await AsyncStorage.setItem('@margdarshak_latest_recommendations', JSON.stringify(freshRecs || []));
 
-      // Wait 2.2 seconds total so student experiences the dynamic synthesis stages
-      await new Promise((res) => setTimeout(res, 2200));
+      // Wait 1.6 seconds total so student sees synthesis feedback clearly
+      await new Promise((res) => setTimeout(res, 1600));
 
       clearInterval(stageTimer);
-      // Automatically redirect directly to the dynamic personalized roadmap screen!
+      setIsBuildingRoadmap(false);
+      setIsCompleted(true);
       router.replace(`/(tabs)/roadmap?careerId=${topCareerId}`);
     } catch (_err) {
       clearInterval(stageTimer);
       setIsBuildingRoadmap(false);
-      setErrorMsg('Failed to process assessment. Please try again.');
+      setErrorMsg('Failed to process assessment cleanly. Please check your entries and retry.');
     } finally {
       setIsSubmitting(false);
     }
@@ -262,8 +361,8 @@ export default function CareerAssessmentScreen() {
   if (isBuildingRoadmap) {
     const stages = [
       'Analyzing your vocational strengths & declared interests...',
-      'Matching profile against 20+ verified career pathways...',
-      'Synthesizing dynamic learning roadmap milestones from database...',
+      'Matching profile against all 44 verified career pathways...',
+      'Synthesizing personalized learning roadmap milestones...',
       'Connecting official government skilling schemes & certifications...',
     ];
 
@@ -372,7 +471,23 @@ export default function CareerAssessmentScreen() {
 
     return (
       <View style={styles.screen}>
-        <Header title="Career Recommendations" />
+        <Header
+          title="Career Recommendations"
+          subtitle={`${recommendations.length} Matched Pathways`}
+          canGoBack
+          onBack={() => router.replace('/(tabs)')}
+          rightAction={
+            <Pressable
+              onPress={() => setResetModalVisible(true)}
+              style={styles.resetHeaderBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Reset Assessment"
+            >
+              <RotateCcw size={15} color={Colors.danger} />
+              <Text style={styles.resetHeaderBtnText}>Reset</Text>
+            </Pressable>
+          }
+        />
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
@@ -380,6 +495,13 @@ export default function CareerAssessmentScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
+          {fallbackNotice && (
+            <Card variant="outlined" padding="sm" style={{ marginBottom: Spacing.md, borderColor: Colors.warning }}>
+              <Text style={{ fontSize: Typography.fontSizes.caption, color: Colors.textSecondary }}>
+                {fallbackNotice}
+              </Text>
+            </Card>
+          )}
           {/* Prominent Match Result Panel */}
           <Card variant="elevated" style={styles.resultsHeroCard}>
             <View style={styles.resultsScoreRow}>
@@ -440,83 +562,68 @@ export default function CareerAssessmentScreen() {
             />
           </Card>
 
-          {/* Alternative Career Recommendations */}
-          <Text style={styles.sectionHeading}>Alternative Career Options</Text>
-          <Text style={styles.sectionSubtext}>Other high-compatibility vocational trades based on your profile:</Text>
+          {/* Alternative Career Recommendations (All Remaining Matched Roadmaps) */}
+          <Text style={styles.sectionHeading}>
+            {`Other Matched Career Roadmaps (${altRecs.length})`}
+          </Text>
+          <Text style={styles.sectionSubtext}>
+            All eligible pathways ranked for your profile. Tap any career to view details or launch its roadmap:
+          </Text>
 
           {altRecs.length > 0 ? (
             altRecs.map((rec, idx) => {
               const recCareerId = rec.career_id || rec.career?.id || `c-${idx + 2}`;
-              const title = rec.career?.title || rec.career?.translation?.title || 'Vocational Pathway';
-              const sector = rec.career?.category?.name || 'Technical & Trades';
+              const title = rec.career?.title || rec.career?.translation?.title || 'Career Pathway';
+              const sector = rec.career?.category?.name || 'Career Domain';
               return (
                 <Card
                   key={rec.id || recCareerId}
                   variant="outlined"
                   style={styles.altCareerCard}
-                  onPress={() => router.push(`/career/${recCareerId}`)}
+                  onPress={() => router.push(`/(tabs)/roadmap?careerId=${recCareerId}`)}
                 >
                   <View style={styles.altCareerRow}>
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, paddingRight: 8 }}>
                       <Text style={styles.altCareerTitle}>{title}</Text>
-                      <Text style={styles.altCareerSub}>{sector} • {rec.match_score}% Match Fit</Text>
+                      <Text style={styles.altCareerSub}>
+                        {sector} • {rec.match_score}% Match • {rec.career?.training_duration || ''}
+                      </Text>
                     </View>
-                    <Badge label={`${rec.match_score}% Fit`} variant={rec.match_score >= 85 ? 'primary' : 'secondary'} />
+                    <Badge label={`${rec.match_score}% Fit`} variant={rec.match_score >= 80 ? 'primary' : 'secondary'} />
                   </View>
                 </Card>
               );
             })
           ) : (
-            <>
-              <Card
-                variant="outlined"
-                style={styles.altCareerCard}
-                onPress={() => router.push('/career/c-2')}
-              >
-                <View style={styles.altCareerRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.altCareerTitle}>Junior Web & App Developer</Text>
-                    <Text style={styles.altCareerSub}>Digital Services • 87% Match Fit</Text>
-                  </View>
-                  <Badge label="87% Fit" variant="primary" />
-                </View>
-              </Card>
-
-              <Card
-                variant="outlined"
-                style={styles.altCareerCard}
-                onPress={() => router.push('/(tabs)/explore')}
-              >
-                <View style={styles.altCareerRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.altCareerTitle}>Auto & EV Technician</Text>
-                    <Text style={styles.altCareerSub}>Mechanical & Electrical • 84% Match Fit</Text>
-                  </View>
-                  <Badge label="84% Fit" variant="secondary" />
-                </View>
-              </Card>
-            </>
+            <Card variant="outlined" padding="md" style={styles.altCareerCard}>
+              <Text style={styles.altCareerSub}>
+                Explore the full 44-career catalog or reset the assessment with broader interests to see additional pathways.
+              </Text>
+            </Card>
           )}
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: Spacing.md }}>
             <Button
-              title="Explore All Careers"
+              title="View All 44 Roadmaps"
               variant="secondary"
               size="md"
               fullWidth
-              onPress={() => router.replace('/(tabs)/explore')}
+              onPress={() => router.replace('/(tabs)/roadmap')}
               style={{ flex: 1 }}
             />
             <Button
-              title="Return Home"
+              title="Reset Assessment"
               variant="outline"
               size="md"
               fullWidth
-              onPress={() => router.replace('/(tabs)')}
-              style={{ flex: 1 }}
+              leftIcon={<RotateCcw size={15} color={Colors.danger} />}
+              onPress={() => setResetModalVisible(true)}
+              textStyle={{ color: Colors.danger }}
+              style={{ flex: 1, borderColor: Colors.danger }}
             />
           </View>
         </ScrollView>
+        {renderResetModal()}
       </View>
     );
   }
@@ -534,6 +641,17 @@ export default function CareerAssessmentScreen() {
             router.back();
           }
         }}
+        rightAction={
+          <Pressable
+            onPress={() => setResetModalVisible(true)}
+            style={styles.resetHeaderBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Reset Assessment"
+          >
+            <RotateCcw size={15} color={Colors.danger} />
+            <Text style={styles.resetHeaderBtnText}>Reset</Text>
+          </Pressable>
+        }
       />
 
       <ScrollView
@@ -908,6 +1026,7 @@ export default function CareerAssessmentScreen() {
           )}
         </View>
       </ScrollView>
+      {renderResetModal()}
     </View>
   );
 }
@@ -1432,5 +1551,34 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.caption,
     color: Colors.textSecondary,
     fontWeight: Typography.fontWeights.medium,
+  },
+  resetHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.danger,
+  },
+  resetHeaderBtnText: {
+    fontSize: Typography.fontSizes.caption,
+    color: Colors.danger,
+    fontWeight: Typography.fontWeights.bold,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.lg,
+  },
+  modalBox: {
+    width: '100%',
+    maxWidth: 420,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.xl,
   },
 });

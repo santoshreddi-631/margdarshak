@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,7 +7,7 @@ import {
   Pressable,
   useWindowDimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   Sparkles,
@@ -64,52 +64,52 @@ export default function HomeScreen() {
   const [topRecommendation, setTopRecommendation] = useState<ApiRecommendation | null>(null);
   const [featuredOpportunities, setFeaturedOpportunities] = useState<ApiOpportunity[]>([]);
 
-  useEffect(() => {
-    async function loadDashboard() {
-      const completed = await getCompletedAssessment();
-      if (completed) {
-        setAssessmentStatus({ isCompleted: true, step: 5 });
-      } else {
-        const draft = await getAssessmentDraft();
-        if (draft && draft.currentStep) {
-          setAssessmentStatus({ isCompleted: false, step: draft.currentStep });
-        }
-      }
-
-      try {
-        const [careerList, catList, recs, opps] = await Promise.all([
-          fetchCareers(language),
-          fetchCareerCategories(language),
-          fetchRecommendations(language).catch(() => []),
-          fetchOpportunities('all', language).catch(() => []),
-        ]);
-        setCareers(careerList);
-        setCategories(catList);
-        if (recs && recs.length > 0) {
-          setTopRecommendation(recs[0]);
-        } else if (careerList.length > 0) {
-          setTopRecommendation({
-            id: 'top-fallback',
-            career_id: careerList[0].id,
-            match_score: 90,
-            match_reasons: [],
-            career: careerList[0],
-          });
-        }
-        setFeaturedOpportunities((opps || []).slice(0, 3));
-      } catch (_e) {
-      }
+  const loadDashboard = useCallback(async () => {
+    const completed = await getCompletedAssessment();
+    if (completed) {
+      setAssessmentStatus({ isCompleted: true, step: 5 });
+    } else {
+      const draft = await getAssessmentDraft();
+      setAssessmentStatus({
+        isCompleted: false,
+        step: draft?.currentStep || 1,
+      });
     }
-    loadDashboard();
+
+    try {
+      const [careerList, catList, recs, opps] = await Promise.all([
+        fetchCareers(language),
+        fetchCareerCategories(language),
+        fetchRecommendations(language).catch(() => []),
+        fetchOpportunities('all', language).catch(() => []),
+      ]);
+      setCareers(careerList);
+      setCategories(catList);
+      if (completed && recs && recs.length > 0) {
+        setTopRecommendation(recs[0]);
+      } else {
+        setTopRecommendation(null);
+      }
+      setFeaturedOpportunities((opps || []).slice(0, 3));
+    } catch (_e) {
+      // Offline fallbacks handled inside api helpers
+    }
   }, [language]);
 
-  const userName = profile?.name || user?.fullName || 'Rahul Sharma';
-  const userDistrict = profile?.district && profile?.state
-    ? `${profile.district}, ${profile.state}`
-    : 'Sehore District, Madhya Pradesh';
+  useFocusEffect(
+    useCallback(() => {
+      void loadDashboard();
+    }, [loadDashboard])
+  );
+
+  const userName = profile?.name || user?.fullName || user?.email?.split('@')[0] || 'Student';
+  const userDistrict =
+    profile?.district && profile?.state
+      ? `${profile.district}, ${profile.state}`
+      : profile?.state || profile?.district || 'Set location in Profile';
   const userEdu = profile?.educationLevel
-    ? profile.educationLevel.replace('_', ' ').toUpperCase()
-    : '10th Pass';
+    ? profile.educationLevel.replace(/_/g, ' ').toUpperCase()
+    : 'Education not set';
 
   const languageLabel =
     language === 'te' ? 'తెలుగు' : language === 'hi' ? 'हिंदी' : 'English';
@@ -398,6 +398,8 @@ export default function HomeScreen() {
                       government_services: { bg: '#8B5CF6', icon: <Award size={18} color="#FFFFFF" /> },
                       education: { bg: '#EC4899', icon: <BookOpen size={18} color="#FFFFFF" /> },
                       trades: { bg: '#F59E0B', icon: <Wrench size={18} color="#FFFFFF" /> },
+                      design_media: { bg: '#D946EF', icon: <Sparkles size={18} color="#FFFFFF" /> },
+                      logistics_supply: { bg: '#0D9488', icon: <Compass size={18} color="#FFFFFF" /> },
                     };
                     const visual = palette[cat.code] || { bg: Colors.primary, icon: <Compass size={18} color="#FFFFFF" /> };
                     return {
@@ -544,27 +546,33 @@ export default function HomeScreen() {
                 {/* In-Progress Milestone (Pastel Mint Card Highlight) */}
                 <Card variant="mint" padding="md" style={styles.scheduleItemNow}>
                   <View style={styles.scheduleTimeCol}>
-                    <Text style={styles.scheduleTime}>10:30 AM</Text>
+                    <Text style={styles.scheduleTime}>Stage 1</Text>
                     <View style={styles.scheduleDottedLine} />
-                    <Text style={styles.scheduleTime}>12:00 PM</Text>
+                    <Text style={styles.scheduleTime}>Active</Text>
                   </View>
                   <View style={styles.scheduleDetails}>
-                    <Badge label="Current Milestone" variant="dark" style={{ marginBottom: 4 }} />
-                    <Text style={styles.scheduleSubject}>Solar Panel Inverter & Wiring</Text>
-                    <Text style={styles.scheduleRoom}>Practical Hands-On Lab • Workshop A</Text>
+                    <Badge label="Current Focus" variant="dark" style={{ marginBottom: 4 }} />
+                    <Text style={styles.scheduleSubject}>
+                      {topRecommendation?.career?.title ||
+                        topRecommendation?.career?.translation?.title ||
+                        'Foundation Module'}
+                    </Text>
+                    <Text style={styles.scheduleRoom}>
+                      {`${topRecommendation?.career?.training_duration || 'Self-Paced'} • Step-by-step Roadmap`}
+                    </Text>
                   </View>
                 </Card>
 
                 {/* Upcoming Milestone */}
                 <Card variant="elevated" padding="md" style={styles.scheduleItem}>
                   <View style={styles.scheduleTimeCol}>
-                    <Text style={styles.scheduleTime}>01:15 PM</Text>
+                    <Text style={styles.scheduleTime}>Stage 2</Text>
                     <View style={styles.scheduleDottedLine} />
-                    <Text style={styles.scheduleTime}>02:45 PM</Text>
+                    <Text style={styles.scheduleTime}>Next</Text>
                   </View>
                   <View style={styles.scheduleDetails}>
-                    <Text style={styles.scheduleSubjectUpcoming}>Multimeter & Circuit Testing</Text>
-                    <Text style={styles.scheduleRoom}>Self-Paced Video Module 4</Text>
+                    <Text style={styles.scheduleSubjectUpcoming}>Practical Skill & Apprenticeship Application</Text>
+                    <Text style={styles.scheduleRoom}>Tap Open Roadmap to track milestones</Text>
                   </View>
                 </Card>
               </>

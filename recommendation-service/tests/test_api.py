@@ -106,3 +106,27 @@ def test_skill_gap_by_career_id():
     assert len(data["existing_skills"]) >= 1
     assert len(data["missing_skills"]) >= 1
     assert len(data["recommendations"]) > 0
+
+
+def test_post_recommendations_with_mobile_learning_styles_and_domain():
+    payload = {
+        "user_id": "mobile-assessment-user",
+        "language": "en",
+        "profile": {"current_education_level": "12th_standard"},
+        "interests": [{"code": "design", "name": "Creative Arts & Design"}],
+        "skills": [{"name": "creativity", "proficiency_level": "advanced"}],
+        "preferences": {
+            "preferred_work_environment": "office_desk",
+            "willingness_to_relocate": "within_state",
+            "preferred_learning_method": "theoretical_conceptual",
+            "career_timing": "short_term",
+            "team_dynamic": "independent",
+        },
+        "relevant_subjects": ["english_languages", "computer_science"],
+        "certifications": ["none"],
+    }
+    response = client.post("/api/v1/recommendations?limit=12", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["recommendations"]) == 12
+    assert data["total_evaluated_careers"] >= 20
